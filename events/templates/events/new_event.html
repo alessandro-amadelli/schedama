@@ -6,435 +6,420 @@
 {% block description %}{% translate "Here you can create a new event and enter all the relevant information and details to let people know what's important." %}{% endblock %}
 
 {% block body %}
+  {% get_current_language as LANGUAGE_CODE %}
 
   <script src="{% static 'events/new_event.js' %}"></script>
 
   <div class="title-section">
-    <h1 class="entering">{% translate "Event editor" %} <i class="fa-solid fa-pen-to-square"></i></h1>
-    <h2 class="entering-1">{% translate "Create and customize your event" %}</h2>
+    <h1 class="entering">{% translate "Create event" %} <i class="fa-solid fa-pen-to-square"></i></h1>
   </div>
 
   {% csrf_token %}
 
   <div class="section p-2">
+    <div class="container wizard" id="wizard" data-lang="{{ LANGUAGE_CODE }}">
 
-    <p class="fst-italic">
-      {% translate "If you have any doubt concerning your data, please check our" %}
-        <a href="{% url 'privacy_view' %}">{% translate "Privacy policy" %}</a>
-    </p>
-
-    <div class="container my-5">
-
-        <!-- TIMELINE -->
-        <div class="d-flex justify-content-center align-items-center my-4" id="wizard-timeline">
-            <div class="timeline-step active" data-bs-toggle="tooltip" data-bs-title="{% translate 'Nickname' %}" data-step="1">1</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Title' %}" data-step="2">2</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Description' %}" data-step="3">3</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Location' %}" data-step="4">4</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Date and time' %}" data-step="5">5</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Duration' %}" data-step="6">6</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Theme' %}" data-step="7">7</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Participants' %}" data-step="8">8</div>
-            <div class="timeline-line"></div>
-            <div class="timeline-step" data-bs-toggle="tooltip" data-bs-title="{% translate 'Settings & Security' %}" data-step="9">9</div>
-        </div>
-
-        <!-- Save event button -->
-        <div class="d-grid col-6 col-lg-4 mx-auto mb-4">
-          <button type="button" class="btn btn-success btn-lg visually-hidden" id="btnSaveEvent" disabled>
-            <i class="fa-solid fa-floppy-disk"></i>
-            {% translate "Save" %}
-          </button>
-        </div>
+        <!-- PROGRESS -->
+        <nav class="wizard-progress" aria-label="{% translate 'Event creation steps' %}">
+            <span class="wizard-progress-text" id="wizardProgressText" aria-live="polite"></span>
+            <div class="wizard-steps">
+                <button type="button" class="wizard-step active" data-step="1" aria-current="step">
+                    <span class="wizard-step-bar"></span>
+                    <span class="wizard-step-label"><i class="fa-solid fa-check wizard-step-check" aria-hidden="true"></i>{% translate "What" %}</span>
+                </button>
+                <button type="button" class="wizard-step" data-step="2">
+                    <span class="wizard-step-bar"></span>
+                    <span class="wizard-step-label"><i class="fa-solid fa-check wizard-step-check" aria-hidden="true"></i>{% translate "When" %}</span>
+                </button>
+                <button type="button" class="wizard-step" data-step="3">
+                    <span class="wizard-step-bar"></span>
+                    <span class="wizard-step-label"><i class="fa-solid fa-check wizard-step-check" aria-hidden="true"></i>{% translate "Where" %}</span>
+                </button>
+                <button type="button" class="wizard-step" data-step="4">
+                    <span class="wizard-step-bar"></span>
+                    <span class="wizard-step-label"><i class="fa-solid fa-check wizard-step-check" aria-hidden="true"></i>{% translate "Details" %}</span>
+                </button>
+            </div>
+        </nav>
 
         <!-- CARD CONTAINER -->
         <div id="wizard-cards">
-            <!-- STEP 1 -->
+
+            <!-- STEP 1: WHAT -->
             <div class="card step-card active" data-step="1">
                 <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-id-card fa-bounce"></i>
-                        {% translate "Your nickname" %} <span class="text-danger">*</span>
-                    </h4>
-                    <p>{% translate "This name will be visible as the event author. You will also be automatically added as a participant with this name." %}</p>
-                    <div class="form-floating mb-3">
-                      <input type="text" class="form-control" id="eventAuthor" maxlength="30">
-                      <label for="eventAuthor">{% translate "Event author" %}</label>
+                    <h2 class="card-title wizard-title">
+                        <i class="fa-solid fa-book-open fa-bounce" aria-hidden="true"></i>
+                        {% translate "What's the event called?" %}
+                    </h2>
+                    <div class="mb-3">
+                        <label for="eventTitle" class="form-label">{% translate "Title" %} <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="eventTitle" maxlength="150" placeholder="{% translate 'E.g. Class dinner' %}" required>
+                    </div>
+                    <div>
+                        <label for="eventDescription" class="form-label">{% translate "Description" %} <span class="text-muted">({% translate "Optional" %})</span></label>
+                        <textarea class="form-control" id="eventDescription" maxlength="400" rows="4" placeholder="{% translate 'Useful information for participants: where to meet, what to bring…' %}"></textarea>
+                        <div class="form-text text-end"><span id="descrCharCount">400</span></div>
                     </div>
                 </div>
-                <div class="card-footer d-flex justify-content-end">
-                    <button class="btn btn-lg btn-light next-btn" data-step="2">
-                        <i class="fa-solid fa-arrow-right"></i>
+                <div class="card-footer wizard-nav">
+                    <button type="button" class="btn btn-wizard-primary wizard-next" data-step="2">
+                        {% translate "Next" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- STEP 2 -->
+            <!-- STEP 2: WHEN -->
             <div class="card step-card d-none" data-step="2">
                 <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-book-open fa-bounce"></i>
-                        {% translate "Enter a title" %} <span class="text-danger">*</span>
-                    </h4>
-                    <div class="form-floating mb-3">
-                      <input type="text" class="form-control" id="eventTitle" maxlength="150">
-                      <label for="eventTitle">{% translate "Event title" %}</label>
+                    <h2 class="card-title wizard-title">
+                        <i class="fa-solid fa-calendar-day fa-bounce" aria-hidden="true"></i>
+                        {% translate "When could it be?" %} <span class="text-danger">*</span>
+                    </h2>
+                    <p class="wizard-hint">{% translate "Add one or more dates: participants will choose the one they prefer." %}</p>
+
+                    <div class="selected-dates" id="selectedDates"></div>
+
+                    <div class="date-add">
+                        <label for="dateInp" class="date-add-label">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> {% translate "Add a date" %}
+                        </label>
+                        <input type="datetime-local" class="form-control" id="dateInp" min="{% now 'Y-m-d\TH:i' %}">
+                    </div>
+
+                    <hr class="wizard-divider">
+
+                    <span class="form-label d-block" id="durationLabel">{% translate "How long does it last?" %} <span class="text-muted">({% translate "Optional" %})</span></span>
+                    <div class="chip-group" role="group" aria-labelledby="durationLabel">
+                        <button type="button" class="chip-btn duration-chip" data-minutes="30" aria-pressed="false">30 min</button>
+                        <button type="button" class="chip-btn duration-chip active" data-minutes="60" aria-pressed="true">1 h</button>
+                        <button type="button" class="chip-btn duration-chip" data-minutes="120" aria-pressed="false">2 h</button>
+                        <button type="button" class="chip-btn duration-chip" data-minutes="180" aria-pressed="false">3 h</button>
+                        <button type="button" class="chip-btn duration-chip" data-minutes="1440" aria-pressed="false">{% translate "All day" %}</button>
+                        <button type="button" class="chip-btn duration-chip" data-minutes="custom" aria-pressed="false">{% translate "Custom" %}</button>
+                    </div>
+                    <div class="duration-custom d-none" id="durationCustom">
+                        <div>
+                            <label for="durationDays" class="form-label">{% translate "Days" %}</label>
+                            <input type="number" class="form-control" id="durationDays" aria-describedby="durationError" min="0" max="30" value="0" inputmode="numeric">
+                        </div>
+                        <div>
+                            <label for="durationHours" class="form-label">{% translate "Hours" %}</label>
+                            <input type="number" class="form-control" id="durationHours" aria-describedby="durationError" min="0" max="23" value="1" inputmode="numeric">
+                        </div>
+                        <div>
+                            <label for="durationMinutes" class="form-label">{% translate "Minutes" %}</label>
+                            <input type="number" class="form-control" id="durationMinutes" aria-describedby="durationError" min="0" max="59" value="0" inputmode="numeric">
+                        </div>
+                        <div class="invalid-feedback duration-error" id="durationError" aria-live="polite"></div>
                     </div>
                 </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="1">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="3">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
+                <div class="card-footer wizard-nav">
+                    <button type="button" class="btn btn-wizard-secondary wizard-back" data-step="1">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% translate "Back" %}
+                    </button>
+                    <button type="button" class="btn btn-wizard-primary wizard-next" data-step="3">
+                        {% translate "Next" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- STEP 3 -->
+            <!-- STEP 3: WHERE -->
             <div class="card step-card d-none" data-step="3">
                 <div class="card-body">
-                    <h4 class="card-title">
-                        {% translate "Do you wish to add a description?" %}
-                    </h4>
-                    <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="addDescriptionRadio" id="addDescrY" value="Y">
-                      <label class="form-check-label" for="addDescrY">{% translate "Yes" %}</label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="addDescriptionRadio" id="addDescrN" value="N" checked>
-                      <label class="form-check-label" for="addDescrN">{% translate "No" %}</label>
-                    </div>
-                    <div id="descriptionRow" class="mt-3">
-                        <h4><i class="fa-solid fa-message fa-bounce"></i> {% translate "Describe the event" %}</h4>
-                        <div class="form-floating">
-                          <textarea class="form-control" id="eventDescription" maxlength="400" style="min-height:6em;"></textarea>
-                          <label for="eventDescription">{% translate "Description" %}</label>
+                    <h2 class="card-title wizard-title">
+                        <i class="fa-solid fa-location-dot fa-bounce" aria-hidden="true"></i>
+                        {% translate "Where are you meeting?" %}
+                    </h2>
+                    <p class="wizard-hint">{% translate "Both fields are optional: if you don't know yet, just go ahead." %}</p>
+                    <div class="mb-3">
+                        <label for="eventLocation" class="form-label">{% translate "Location" %}</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                            <input type="text" class="form-control" id="eventLocation" maxlength="100" placeholder="{% translate 'Address or name of the place' %}">
                         </div>
-                        <span id="descrCharCount">0</span>
+                        <div class="form-text">{% translate "Participants will be able to open it in Google Maps." %}</div>
+                    </div>
+                    <div>
+                        <label for="eventParking" class="form-label">{% translate "Convenient parking" %}</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+                            <input type="text" class="form-control" id="eventParking" maxlength="100" placeholder="{% translate 'E.g. Piazza Duomo car park' %}">
+                        </div>
                     </div>
                 </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="2">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="4">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
+                <div class="card-footer wizard-nav">
+                    <button type="button" class="btn btn-wizard-secondary wizard-back" data-step="2">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% translate "Back" %}
+                    </button>
+                    <button type="button" class="btn btn-wizard-primary wizard-next" data-step="4">
+                        {% translate "Next" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- STEP 4 -->
+            <!-- STEP 4: DETAILS -->
             <div class="card step-card d-none" data-step="4">
-                <div class="card-body">
-                    <h4 class="card-title">
-                        {% translate "Do you wish to add a location?" %}
-                    </h4>
-                    <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="addLocationRadio" id="addLocY" value="Y">
-                      <label class="form-check-label" for="addLocY">{% translate "Yes" %}</label>
+                <div class="card-body wizard-stack">
+                    <h2 class="card-title wizard-title">
+                        <i class="fa-solid fa-star fa-bounce" aria-hidden="true"></i>
+                        {% translate "Last details" %}
+                    </h2>
+
+                    <div>
+                        <label for="eventAuthor" class="form-label">{% translate "Your name" %} <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="eventAuthor" maxlength="30" placeholder="{% translate 'What your friends call you' %}" required>
+                        <div class="form-text">{% translate "You will appear as the organizer and be added to the participants." %}</div>
                     </div>
-                    <div class="form-check form-check-inline">
-                      <input class="form-check-input" type="radio" name="addLocationRadio" id="addLocN" value="N" checked>
-                      <label class="form-check-label" for="addLocN">{% translate "No" %}</label>
+
+                    <div>
+                        <span class="form-label d-block" id="themeLabel">{% translate "Theme" %} <span class="text-muted">({% translate "Optional" %})</span></span>
+                        <div class="theme-grid" role="group" aria-labelledby="themeLabel">
+                            <button type="button" class="theme-tile theme-selected" aria-pressed="true">
+                                <span class="theme-tile-img theme-tile-none"><i class="fa-solid fa-ban" aria-hidden="true"></i></span>
+                                <span class="theme-tile-name">{% translate "No theme" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile" data-theme="beach" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="beach"></div>
+                                <span class="theme-tile-name">{% translate "Beach" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile" data-theme="birthday" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="birthday"></div>
+                                <span class="theme-tile-name">{% translate "Birthday party" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile" data-theme="pizza" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="pizza"></div>
+                                <span class="theme-tile-name">{% translate "Pizza" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile" data-theme="drink" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="drink"></div>
+                                <span class="theme-tile-name">{% translate "Drink" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-more" id="btnMoreThemes">
+                                <span class="theme-tile-img theme-tile-more">+10</span>
+                                <span class="theme-tile-name">{% translate "More themes" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="forest" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="forest"></div>
+                                <span class="theme-tile-name">{% translate "Forest" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="graduation" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="graduation"></div>
+                                <span class="theme-tile-name">{% translate "Graduation" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="match" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="match"></div>
+                                <span class="theme-tile-name">{% translate "Match" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="meeting" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="meeting"></div>
+                                <span class="theme-tile-name">{% translate "Meeting" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="mountain" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="mountain"></div>
+                                <span class="theme-tile-name">{% translate "Mountain" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="music" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="music"></div>
+                                <span class="theme-tile-name">{% translate "Music" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="popcorn" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="popcorn"></div>
+                                <span class="theme-tile-name">{% translate "Movie" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="relax" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="relax"></div>
+                                <span class="theme-tile-name">{% translate "Relax" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="ticket" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="ticket"></div>
+                                <span class="theme-tile-name">{% translate "Event" %}</span>
+                            </button>
+                            <button type="button" class="theme-tile theme-extra d-none" data-theme="travel" aria-pressed="false">
+                                <div class="theme-tile-img" data-theme="travel"></div>
+                                <span class="theme-tile-name">{% translate "Travel" %}</span>
+                            </button>
+                        </div>
                     </div>
-                    <div id="locationRow" class="mt-3">
-                        <h4><i class="fa-solid fa-location-dot fa-bounce"></i> {% translate "Choose a location" %}</h4>
-                        <div class="form-floating mb-3">
-                          <input type="text" class="form-control" id="eventLocation" maxlength="100">
-                          <label for="eventLocation">{% translate "Event location" %}</label>
+
+                    <div>
+                        <label for="participantInp" class="form-label">{% translate "Participants" %} <span class="text-muted">({% translate "Optional" %})</span></label>
+                        <div class="participant-add">
+                            <input type="text" class="form-control" id="participantInp" maxlength="30" placeholder="{% translate 'Name of a participant' %}">
+                            <button type="button" class="btn-icon-add" id="btnAddParticipant" aria-label="{% translate 'Add participant' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            </button>
                         </div>
-                         <h4>{% translate "Do you know a convenient parking spot?" %}</h4>
-                        <div class="form-check form-check-inline">
-                          <input class="form-check-input" type="radio" name="addParkingRadio" id="addParkY" value="Y">
-                          <label class="form-check-label" for="addParkY">{% translate "Yes" %}</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                          <input class="form-check-input" type="radio" name="addParkingRadio" id="addParkN" value="N" checked>
-                          <label class="form-check-label" for="addParkN">{% translate "No" %}</label>
-                        </div>
-                        <div id="parkingRow" class="mt-3">
-                            <h4><i class="fa-solid fa-square-parking fa-bounce"></i> {% translate "Enter parking location" %}</h4>
-                            <div class="form-floating mb-3">
-                              <input type="text" class="form-control" id="eventParking" maxlength="100">
-                              <label for="eventParking">{% translate "Parking spot" %}</label>
+                        <div class="pill-list" id="participantList"></div>
+                        <div class="form-text">{% translate "The others will be able to add themselves with the link." %}</div>
+                    </div>
+
+                    <div>
+                        <label class="wizard-switch wizard-switch-boxed" for="checkPrivateEvent">
+                            <i class="fa-solid fa-lock wizard-switch-icon" aria-hidden="true"></i>
+                            <span class="wizard-switch-text">
+                                <span class="wizard-switch-label">{% translate "Private event" %}</span>
+                                <span class="wizard-switch-desc">{% translate "Anyone opening the link will have to enter a password." %}</span>
+                            </span>
+                            <span class="wizard-switch-control">
+                                <input type="checkbox" id="checkPrivateEvent" role="switch">
+                                <span class="switch-track" aria-hidden="true"></span>
+                            </span>
+                        </label>
+                        <div class="password-fields">
+                            <div class="mt-3 password-row intro-animated">
+                                <label for="eventPassword1" class="form-label">{% translate "Choose a password" %}</label>
+                                <input type="password" class="form-control" id="eventPassword1" maxlength="100" autocomplete="new-password">
+                            </div>
+                            <div class="mt-3 password-row intro-animated">
+                                <label for="eventPassword2" class="form-label">{% translate "Repeat password" %}</label>
+                                <input type="password" class="form-control" id="eventPassword2" maxlength="100" autocomplete="new-password">
                             </div>
                         </div>
                     </div>
+
+                    <details class="advanced-settings" id="settingsRow">
+                        <summary>
+                            <i class="fa-solid fa-sliders wizard-switch-icon" aria-hidden="true"></i>
+                            <span class="wizard-switch-text">
+                                <span class="wizard-switch-label">{% translate "Advanced settings" %}</span>
+                                <span class="wizard-switch-desc">{% translate "Who can add, edit or remove participants" %}</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down advanced-chevron" aria-hidden="true"></i>
+                        </summary>
+                        <div class="advanced-body">
+                            <label class="wizard-switch" for="checkAddParticipant">
+                                <span class="wizard-switch-text">
+                                    <span class="wizard-switch-label">{% translate "Add participants" %}</span>
+                                    <span class="wizard-switch-desc" id="whoCanAdd"></span>
+                                </span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" id="checkAddParticipant" role="switch" checked>
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                            <label class="wizard-switch" for="checkEditParticipant">
+                                <span class="wizard-switch-text">
+                                    <span class="wizard-switch-label">{% translate "Edit participants" %}</span>
+                                    <span class="wizard-switch-desc" id="whoCanEdit"></span>
+                                </span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" id="checkEditParticipant" role="switch" checked>
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                            <label class="wizard-switch" for="checkRemoveParticipant">
+                                <span class="wizard-switch-text">
+                                    <span class="wizard-switch-label">{% translate "Remove participants" %}</span>
+                                    <span class="wizard-switch-desc" id="whoCanRemove"></span>
+                                </span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" id="checkRemoveParticipant" role="switch">
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </details>
                 </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="3">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="5">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
+                <div class="card-footer wizard-nav">
+                    <button type="button" class="btn btn-wizard-secondary wizard-back" data-step="3">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% translate "Back" %}
+                    </button>
+                    <button type="button" class="btn btn-wizard-primary wizard-next" data-step="5">
+                        {% translate "Go to summary" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- STEP 5 -->
+            <!-- STEP 5: SUMMARY -->
             <div class="card step-card d-none" data-step="5">
                 <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-calendar-day fa-bounce"></i>
-                        {% translate "Set a date and time" %} <span class="text-danger">*</span> <span class="text-muted">({% translate "you can indicate more than one possible date" %})</span>
-                    </h4>
-                    <div class="row" id="dateRow">
-                        <div class="form-floating mb-3">
-                          <input type="datetime-local" class="form-control" id="dateInp" min="{% now 'Y-m-d\TH:i' %}">
-                          <label for="dateInp">{% translate "Enter a date" %}</label>
-                        </div>
-                    </div>
+                    <h2 class="card-title wizard-title">
+                        <i class="fa-solid fa-circle-check fa-bounce text-green" aria-hidden="true"></i>
+                        {% translate "All set?" %}
+                    </h2>
+                    <p class="wizard-hint">{% translate "Check the details. You can also change them later from the administration page." %}</p>
+                    <div class="event-summary" id="eventSummary"></div>
+                    <p class="wizard-privacy">
+                        {% translate "If you have any doubt concerning your data, please check our" %}
+                        <a href="{% url 'privacy_view' %}">{% translate "Privacy policy" %}</a>
+                    </p>
                 </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="4">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="6">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 6 -->
-            <div class="card step-card d-none" data-step="6">
-                <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-hourglass fa-bounce"></i>
-                        {% translate "Indicate duration" %}
-                    </h4>
-                    <div class="row">
-                        <div class="col-12 col-md-4 py-2 mb-2 text-center rounded selected-border">
-                            {% translate "Event duration" %}: <span class="fs-3" id="durationText">1h</span>
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col-12 col-lg-4">
-                            <label for="durationMinutes">{% translate "Minutes" %}</label>
-                            <input type="range" class="form-range" id="durationMinutes" min="0" max="59" step="1" value="0">
-                        </div>
-                        <div class="col-12 col-lg-4">
-                            <label for="durationHours">{% translate "Hours" %}</label>
-                            <input type="range" class="form-range" id="durationHours" min="0" max="23" step="1" value="1">
-                        </div>
-                          <div class="col-12 col-lg-4">
-                            <label for="durationDays">{% translate "Days" %}</label>
-                            <input type="range" class="form-range" id="durationDays" min="0" max="30" step="1" value="0">
-                        </div>
-                        <div class="w-100"></div>
-                        <div class="col">
-                            <p><i class="fa-solid fa-circle-info"></i>&nbsp;{% translate "Scroll the selectors to change event duration." %}</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="5">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="7">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 7 -->
-            <div class="card step-card d-none" data-step="7">
-                <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-palette fa-bounce"></i>
-                        {% translate "Choose a theme" %} <span class="text-muted">({% translate "Optional" %})</span>
-                    </h4>
-                    <div class="row row-cols-1 row-cols-md-4 thumbnail-row mt-3">
-                        <div class="card col theme-thumbnail thumbnail-selected">
-                          <div class="card-body">{% translate "Default" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="beach">
-                          <div class="card-body">{% translate "Beach" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="birthday">
-                          <div class="card-body">{% translate "Birthday party" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="drink">
-                          <div class="card-body">{% translate "Drink" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="forest">
-                          <div class="card-body">{% translate "Forest" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="graduation">
-                          <div class="card-body">{% translate "Graduation" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="match">
-                          <div class="card-body">{% translate "Match" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="meeting">
-                          <div class="card-body">{% translate "Meeting" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="mountain">
-                          <div class="card-body">{% translate "Mountain" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="music">
-                          <div class="card-body">{% translate "Music" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="pizza">
-                          <div class="card-body">{% translate "Pizza" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="popcorn">
-                          <div class="card-body">{% translate "Movie" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="relax">
-                          <div class="card-body">{% translate "Relax" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="ticket">
-                          <div class="card-body">{% translate "Event" %}</div>
-                        </div>
-                        <div class="card col theme-thumbnail" data-theme="travel">
-                          <div class="card-body">{% translate "Travel" %}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="6">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="8">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 8 -->
-            <div class="card step-card d-none" data-step="8">
-                <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-user-group fa-bounce"></i>
-                        {% translate "Add participants" %} <span class="text-muted">({% translate "Optional" %})</span>
-                    </h4>
-                    <div id="participantRow">
-                         <div class="form-floating mb-3">
-                          <input type="text" class="form-control" id="participantInp" maxlength="30">
-                          <label for="participantInp">{% translate "Participant name" %}</label>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="7">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                        <div class="col-6 d-flex justify-content-end">
-                            <button class="btn btn-lg btn-light next-btn" data-step="9">
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 9 -->
-            <div class="card step-card d-none" data-step="9">
-                <div class="card-body">
-                    <h4 class="card-title">
-                        <i class="fa-solid fa-wrench fa-bounce"></i>&nbsp;{% translate "Settings & Security" %}
-                    </h4>
-                    <div class="mb-3" id="settingsRow">
-                        <form>
-                          <h5>{% translate "Choose what participants are allowed to do" %}</h5>
-                          <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" id="checkAddParticipant" checked>
-                            <label class="form-check-label" for="checkAddParticipant">{% translate "Add participants" %}</label>
-                          </div>
-                          <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" id="checkEditParticipant" checked>
-                            <label class="form-check-label" for="checkEditParticipant">{% translate "Edit participants" %}</label>
-                          </div>
-                          <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" id="checkRemoveParticipant">
-                            <label class="form-check-label" for="checkRemoveParticipant">{% translate "Remove participants" %}</label>
-                          </div>
-                        </form>
-                        <div>
-                          <ul class="list-group">
-                            <li class="list-group-item list-group-item-info"><h5>{% translate "Current settings" %}</h5></li>
-                            <li class="list-group-item list-group-item-info"><span id="whoCanAdd"></span><br>{% translate "Add one or more names to the participant list" %}</li>
-                            <li class="list-group-item list-group-item-info"><span id="whoCanEdit"></span><br>{% translate "Change preferences and availability on dates for participants in the list" %}</li>
-                            <li class="list-group-item list-group-item-info"><span id="whoCanRemove"></span><br>{% translate "Remove one or more names from the participant list" %}</li>
-                          </ul>
-                        </div>
-                    </div>
-                    <h5>
-                        <i class="fa-solid fa-shield fa-bounce"></i>
-                        {% translate "You can choose to make your event private, protecting it with a password." %}
-                    </h5>
-                    <div class="mb-3">
-                        <input class="form-check-input" type="checkbox" id="checkPrivateEvent">
-                        <label class="form-check-label" for="checkPrivateEvent">{% translate "Make event private" %}</label>
-                    </div>
-                    <div class="mb-3">
-                        <div class="form-floating mb-3 password-row intro-animated">
-                          <input type="password" class="form-control" id="eventPassword1" maxlength="100">
-                          <label for="eventPassword1">{% translate "Choose a password" %}</label>
-                        </div>
-                        <div class="form-floating mb-3 password-row intro-animated">
-                          <input type="password" class="form-control" id="eventPassword2" maxlength="100">
-                          <label for="eventPassword2">{% translate "Repeat password" %}</label>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-6 d-flex">
-                            <button class="btn btn-lg btn-light next-btn" data-step="8">
-                                <i class="fa-solid fa-arrow-left"></i>
-                            </button>
-                        </div>
-                    </div>
+                <div class="card-footer wizard-nav">
+                    <button type="button" class="btn btn-wizard-secondary wizard-back" data-step="4">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {% translate "Back" %}
+                    </button>
+                    <button type="button" class="btn btn-wizard-create" id="btnSaveEvent">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Create event" %}
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- EVENT CREATED (shown after saving) -->
+    <div class="container event-created d-none" id="eventCreated">
+        <div class="created-hero">
+            <span class="created-check fa-bounce" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+            <h1 class="created-title" tabindex="-1">{% translate "Event created!" %}</h1>
+            <p class="created-event-name" id="createdEventTitle"></p>
+        </div>
+
+        <section class="card created-card">
+            <h2 class="created-card-title"><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% translate "Invite participants" %}</h2>
+            <p class="created-card-text">{% translate "Send this link to the people you want to invite: they will be able to choose the dates they prefer." %}</p>
+            <div class="link-box" id="participantLinkText"></div>
+            <div class="created-actions">
+                <div class="dropdown created-share">
+                    <button type="button" class="btn btn-wizard-primary" id="btnShareLink" aria-expanded="false">
+                        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> {% translate "Share" %}
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" id="shareWhatsapp" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>
+                        <li><a class="dropdown-item" id="shareTelegram" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-telegram" aria-hidden="true"></i> Telegram</a></li>
+                        <li><a class="dropdown-item" id="shareEmail" href="#"><i class="fa-solid fa-envelope" aria-hidden="true"></i> E-mail</a></li>
+                    </ul>
+                </div>
+                <button type="button" class="btn btn-wizard-secondary btn-copy" id="btnCopyParticipantLink">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i> <span class="copy-label" aria-live="polite">{% translate "Copy" %}</span>
+                </button>
+            </div>
+            <button type="button" class="created-qr-link" id="btnShowQR">
+                <i class="fa-solid fa-qrcode" aria-hidden="true"></i> {% translate "Show QR code" %}
+            </button>
+        </section>
+
+        <section class="card created-card created-card-admin">
+            <h2 class="created-card-title"><i class="fa-solid fa-key" aria-hidden="true"></i> {% translate "Your administration link" %}</h2>
+            <p class="created-card-text">{% translate "You need it to edit or cancel the event. <strong>Keep it to yourself and save it:</strong> it's the only way to manage it." %}</p>
+            <div class="link-box" id="adminLinkText"></div>
+            <button type="button" class="btn btn-wizard-secondary btn-copy" id="btnCopyAdminLink">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i> <span class="copy-label" aria-live="polite">{% translate "Copy admin link" %}</span>
+            </button>
+            {% url 'history_view' as history_url %}
+            <p class="created-note">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                <span>{% blocktranslate %}Also saved in the <a href="{{ history_url }}">History</a> of this browser.{% endblocktranslate %}</span>
+            </p>
+        </section>
+
+        <a class="btn btn-wizard-secondary created-open" id="openEventLink" href="#">
+            {% translate "Open the event" %} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <!-- Modal with the QR code of the participant link -->
+    <div class="modal fade" id="modalQR" tabindex="-1" aria-label="{% translate 'QR code' %}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body qr-modal-body">
+                    <div id="qrDiv"></div>
+                    <p class="mb-0">{% translate "Scan it to open the participant page." %}</p>
+                    <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal">{% translate "Close" %}</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
       <!-- Modal to restore previous event data -->
       <div class="modal fade" id="modalRestoreData" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -459,7 +444,5 @@
           </div>
         </div>
       </div>
-    </div>
-</div>
-
+  </div>
 {% endblock %}

@@ -1,256 +1,212 @@
+// Limits (same values used by the server in forms.py)
+const TOTAL_STEPS = 4;
+const SUMMARY_STEP = "5";
+const MAX_DATES = 30;
+const PASSWORD_MIN_LENGTH = 8;
+const DURATION_PRESETS = ["30", "60", "120", "180", "1440"];
+
+// Data entered in the wizard that is not stored in a single input
+let selectedDates = [];
+let participantNames = [];
+
+
 document.addEventListener('DOMContentLoaded', () => {
-    // Save event button
+    // Create event button (summary step)
     document.querySelector("#btnSaveEvent").onclick = () => {
         sendEventToServer();
-    }
+    };
 
-    // Add new date on input date change instead of clicking to add date
+    // A date is added as soon as it is picked
     document.querySelector("#dateInp").addEventListener('change', () => {
-        createNewDate();
-        saveLocally();
+        if (addDate()) {
+            saveLocally();
+        }
     });
 
-    // Add participant to event
-    document.querySelector("#participantInp").addEventListener('change', () => {
+    // Participants: added with the + button, with Enter or when leaving the field
+    const participantInp = document.querySelector("#participantInp");
+    document.querySelector("#btnAddParticipant").addEventListener('click', () => {
+        createNewParticipant();
+    });
+    participantInp.addEventListener('keydown', (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            createNewParticipant();
+        }
+    });
+    participantInp.addEventListener('change', () => {
         createNewParticipant();
     });
 
-    // Event listener to save event locally
-    document.querySelectorAll('input').forEach((item) => {
+    // Event data is saved locally at every change
+    document.querySelectorAll("#wizard input, #wizard textarea").forEach((item) => {
         item.addEventListener('change', saveLocally);
     });
 
-    // Event listener for duration
-    document.querySelectorAll("input[type=range]").forEach((range) => {
-        range.addEventListener('input', updateDuration);
+    // Errors on required fields disappear as soon as the user types
+    document.querySelectorAll("#eventTitle, #eventAuthor, #eventPassword1, #eventPassword2").forEach((input) => {
+        input.addEventListener('input', () => {
+            setInvalid(input, false);
+        });
     });
 
+    // Description character counter
+    document.querySelector("#eventDescription").addEventListener('input', updateCharCount);
+
+    // Duration
+    document.querySelectorAll(".duration-chip").forEach((chip) => {
+        chip.addEventListener('click', () => {
+            selectDuration(chip.dataset.minutes);
+            saveLocally();
+        });
+    });
+    document.querySelectorAll("#durationCustom input").forEach((input) => {
+        input.addEventListener('input', refreshDurationErrors);
+    });
+
+    // Themes
+    document.querySelectorAll(".theme-tile:not(.theme-more)").forEach((tile) => {
+        tile.addEventListener('click', () => {
+            selectEventTheme(tile);
+            saveLocally();
+        });
+    });
+    document.querySelector("#btnMoreThemes").addEventListener('click', showAllThemes);
+
+    // Step navigation
+    document.querySelectorAll(".wizard-next").forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const currentStep = btn.closest(".step-card").dataset.step;
+            if (validateStep(currentStep)) {
+                activateStep(btn.dataset.step);
+            } else {
+                focusFirstInvalid(currentStep);
+            }
+        });
+    });
+    document.querySelectorAll(".wizard-back").forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activateStep(btn.dataset.step);
+        });
+    });
+    document.querySelectorAll(".wizard-step").forEach((btn) => {
+        btn.addEventListener('click', () => {
+            activateStep(btn.dataset.step);
+        });
+    });
+
+    // Enter in a single line field moves to the next step
+    document.querySelectorAll("#eventTitle, #eventLocation, #eventParking, #eventAuthor").forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                input.closest(".step-card").querySelector(".wizard-next").click();
+            }
+        });
+    });
+
+    // "Edit" buttons in the summary
+    document.querySelector("#eventSummary").addEventListener('click', (e) => {
+        const btn = e.target.closest("[data-edit-step]");
+        if (btn) {
+            activateStep(btn.dataset.editStep);
+        }
+    });
+
+    // Private event and participant permissions
+    document.querySelector("#checkPrivateEvent").addEventListener('change', togglePswVisibility);
+    document.querySelectorAll("#settingsRow input[type='checkbox']").forEach((element) => {
+        element.addEventListener('change', updatePermissionDescriptions);
+    });
+
+    // Initial state
+    updateCharCount();
+    selectDuration("60");
+    renderDates();
+    renderParticipants();
+    updatePermissionDescriptions();
+    togglePswVisibility();
+    updateProgress("1");
+
     // Check if a local, unsaved event is available
-    const unsavedEvent = localStorage.getItem("unsavedEvent");
-    if (unsavedEvent) {
+    if (localStorage.getItem("unsavedEvent")) {
         setTimeout(() => {
             showModalRestoreData();
         }, 500);
     }
-    //showModalRestoreData();
-
-    // Event listener to save description data
-    const descrInp = document.querySelector("#eventDescription");
-    descrInp.addEventListener('change', saveLocally);
-    descrInp.addEventListener('keyup', updateCharCount);
-
-    // Event listener to show/hide description row
-    document.querySelectorAll("input[name=addDescriptionRadio]").forEach(element => {
-        element.addEventListener(
-            'change', () => {
-            toggleDescrVisibility();
-        });
-    });
-    // Event listener to show/hide location row
-    document.querySelectorAll("input[name=addLocationRadio]").forEach(element => {
-        element.addEventListener(
-            'change', () => {
-            toggleLocVisibility();
-        });
-    });
-    // Event listener to show/hide parking row
-    document.querySelectorAll("input[name=addParkingRadio]").forEach(element => {
-        element.addEventListener(
-            'change', () => {
-            toggleParkVisibility();
-        });
-    });
-
-    // Event listener for theme thumbnails
-    document.querySelectorAll(".theme-thumbnail").forEach((item) => {
-        item.addEventListener('click', () => {
-            selectEventTheme(item);
-            saveLocally();
-        });
-    });
-
-    // Event listener for setting descriptions
-    document.querySelector("#settingsRow").querySelectorAll("input[type='checkbox']").forEach(element => {
-        element.addEventListener('change', updatePermissionDescriptions);
-    });
-
-    // Event listeners for step management
-    document.querySelectorAll(".next-btn").forEach(element => {
-        element.addEventListener('click', () => {
-            activateStep(element.dataset.step);
-        });
-    });
-    document.querySelectorAll(".timeline-step").forEach(element => {
-        element.addEventListener('click', () => {
-            activateStep(element.dataset.step);
-        });
-    });
-
-    // Event listener to show password inputs
-    const checkPrivateEvent = document.querySelector("#checkPrivateEvent");
-    checkPrivateEvent.addEventListener('change', () => {
-        togglePswVisibility();
-    });
-
-    // Initial function calls
-    toggleDescrVisibility();
-    updateCharCount();
-    toggleLocVisibility();
-    toggleParkVisibility();
-    updatePermissionDescriptions();
-    togglePswVisibility();
 });
 
 
 function showModalRestoreData() {
     document.querySelector("#btnRestoreData").onclick = () => {restorePreviousData();};
     document.querySelector("#btnClearData").onclick = () => {clearPreviousData();};
-    modal = new bootstrap.Modal(document.querySelector("#modalRestoreData"));
+    const modal = new bootstrap.Modal(document.querySelector("#modalRestoreData"));
     modal.show();
 }
 
 
 function restorePreviousData() {
-    const unsavedEvent = JSON.parse(localStorage.getItem("unsavedEvent"));
-    let firstEmptyStep = "9";
-
-    if (!unsavedEvent) {
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem("unsavedEvent"));
+    } catch (e) {
+        saved = null;
+    }
+    if (!saved) {
         activateStep("1");
         return false;
     }
 
-    // Event author
-    document.getElementById("eventAuthor").value = unsavedEvent.author;
-    if (!unsavedEvent.author) {
-        firstEmptyStep = "1";
-    }
-
-    // Event title
-    document.querySelector("#eventTitle").value = unsavedEvent.title;
-    if (!unsavedEvent.title && firstEmptyStep > "2") {
-        firstEmptyStep = "2";
-    }
-
-    // Event description
-    document.querySelector("#eventDescription").value = unsavedEvent.description;
+    // Step 1: what
+    document.querySelector("#eventTitle").value = saved.title || "";
+    document.querySelector("#eventDescription").value = saved.description || "";
     updateCharCount();
 
-    if (unsavedEvent.description != "") {
-        document.querySelector("#addDescrY").checked = true;
-    }
-    // else {
-    //     document.querySelector("#addDescrN").checked = true;
-    // }
-
-    if (
-        !unsavedEvent.description &&
-        !document.querySelector("#addDescrY").checked &&
-        !document.querySelector("#addDescrN").checked &&
-        firstEmptyStep > "3"
-    ) {
-        firstEmptyStep = "3";
-    }
-
-    // Event location
-    document.querySelector("#eventLocation").value = unsavedEvent.location;
-    if (unsavedEvent.has_location) {
-        document.querySelector("#addLocY").checked = true;
+    // Step 2: when
+    selectedDates = Array.isArray(saved.dates) ? [...new Set(saved.dates.filter(Boolean))].sort() : [];
+    renderDates();
+    const duration = parseInt(saved.duration) || 60;
+    if (DURATION_PRESETS.includes(String(duration))) {
+        selectDuration(String(duration));
     } else {
-        document.querySelector("#addLocN").checked = true;
+        setDurationInputs(duration);
+        selectDuration("custom");
     }
 
-    // Event parking
-    if (unsavedEvent.has_location) {
-    }
-    document.querySelector("#eventParking").value = unsavedEvent.parking || "";
-    if (unsavedEvent.has_parking) {
-        document.querySelector("#addParkY").checked = true;
-    } else {
-        document.querySelector("#addParkN").checked = true;
-    }
-    if (
-        (
-            (!unsavedEvent.location && document.querySelector("#addLocY").checked) ||
-            (!unsavedEvent.parking && document.querySelector("#addParkY").checked)
-        ) && firstEmptyStep > "4"
-    ){
-        firstEmptyStep = "4";
-    }
+    // Step 3: where (drafts saved by the old wizard could have text with location disabled)
+    document.querySelector("#eventLocation").value = saved.has_location === false ? "" : (saved.location || "");
+    document.querySelector("#eventParking").value = saved.has_parking === false ? "" : (saved.parking || "");
 
-    // Event dates
-    unsavedEvent.dates.forEach((item) => {
-        document.querySelector("#dateInp").value = item;
-        createNewDate();
-    });
-    if (unsavedEvent.dates.length==0 && firstEmptyStep > "5") {
-        firstEmptyStep = "5";
-    }
-
-    // Restoring event duration
-    const durationMinutes = document.querySelector("#durationMinutes");
-    const durationHours = document.querySelector("#durationHours");
-    const durationDays = document.querySelector("#durationDays");
-    let eventDuration = unsavedEvent.duration;
-    if (!eventDuration) {
-        eventDuration = 60;
-        if (firstEmptyStep > "6") {
-            firstEmptyStep = "6";
+    // Step 4: details
+    document.querySelector("#eventAuthor").value = saved.author || "";
+    document.querySelectorAll(".theme-tile[data-theme]").forEach((tile) => {
+        if (tile.dataset.theme === saved.event_theme) {
+            selectEventTheme(tile);
         }
-    }
-    // Days
-    durationDays.value = 0;
-    if (eventDuration >= (24 * 60) ) {
-        let days = Math.floor(eventDuration/(24*60));
-        durationDays.value = days;
-        eventDuration = eventDuration - (days * 24 * 60);
-    }
-    // Hours
-    durationHours.value = 0;
-    if (eventDuration >= 60) {
-        let hours = Math.floor(eventDuration/60);
-        durationHours.value = hours;
-        eventDuration = eventDuration - (hours * 60);
-    }
-    // Minutes
-    durationMinutes.value = eventDuration;
-    // Duration text
-    updateDuration();
-
-    // Event theme
-    if (unsavedEvent.event_theme) {
-        selectEventTheme(document.querySelector(".theme-thumbnail[data-theme='" + unsavedEvent.event_theme + "']"));
-    } else {
-        if (firstEmptyStep > "7") {
-            firstEmptyStep = "7";
-        }
-    }
-
-    // Participants
-    unsavedEvent.participants.forEach((participant) => {
-        document.querySelector("#participantInp"). value = participant.name;
-        createNewParticipant();
     });
-
-    if (!unsavedEvent.participants.length==0 && firstEmptyStep > "8") {
-        firstEmptyStep = "8";
+    participantNames = Array.isArray(saved.participants)
+        ? saved.participants.map((p) => String(p.name || "").trim()).filter(Boolean)
+        : [];
+    renderParticipants();
+    if (saved.settings) {
+        document.querySelector("#checkAddParticipant").checked = !!saved.settings.add_participant;
+        document.querySelector("#checkEditParticipant").checked = !!saved.settings.edit_participant;
+        document.querySelector("#checkRemoveParticipant").checked = !!saved.settings.remove_participant;
     }
-
-    // Event settings & security
-    document.querySelector("#checkAddParticipant").checked = unsavedEvent.settings.add_participant;
-    document.querySelector("#checkEditParticipant").checked = unsavedEvent.settings.edit_participant;
-    document.querySelector("#checkRemoveParticipant").checked = unsavedEvent.settings.remove_participant;
-    document.querySelector("#checkPrivateEvent").checked = unsavedEvent.private_event;
-
-    // Activate correct step
-    activateStep(firstEmptyStep);
-
-    // Initial function calls
-    toggleDescrVisibility();
-    updateCharCount();
-    toggleLocVisibility();
-    toggleParkVisibility();
+    document.querySelector("#checkPrivateEvent").checked = !!saved.private_event;
     updatePermissionDescriptions();
     togglePswVisibility();
+
+    // Going to the first step with missing required data (passwords are never saved locally)
+    let step = SUMMARY_STEP;
+    if (!document.querySelector("#eventTitle").value.trim()) {
+        step = "1";
+    } else if (selectedDates.length === 0) {
+        step = "2";
+    } else if (!document.querySelector("#eventAuthor").value.trim() || saved.private_event) {
+        step = "4";
+    }
+    activateStep(step);
 }
 
 
@@ -260,548 +216,639 @@ function clearPreviousData() {
 
 
 function setStepStatus(step, status) {
-    const currentStep = document.querySelector(`.timeline-step[data-step="${step}"]`);
-    if (!currentStep) {
+    const stepButton = document.querySelector(`.wizard-step[data-step="${step}"]`);
+    if (!stepButton) {
         return;
     }
-
-    if (status === "complete") {
-        currentStep.classList.remove("error");
-        currentStep.classList.add("complete");
-        return;
-    } else if (status === "error") {
-        currentStep.classList.remove("complete");
-        currentStep.classList.add("error");
-    }
+    stepButton.classList.toggle("complete", status === "complete");
+    stepButton.classList.toggle("error", status === "error");
 }
 
 
 function activateStep(step) {
-    let activeCard = document.querySelector(".step-card.active");
+    step = String(step);
     let stepCard = document.querySelector(`.step-card[data-step="${step}"]`);
-    let activeTimeline = document.querySelector(".timeline-step.active");
-    let timelineStep = document.querySelector(`.timeline-step[data-step="${step}"]`);
-
-    if (!activeCard) {
-        activeCard = document.querySelector('.step-card[data-step="1"]');
-    }
-    if (!activeTimeline) {
-        activeTimeline = document.querySelector('.timeline-step[data-step="1"]');
+    if (!stepCard) {
+        step = "1";
+        stepCard = document.querySelector('.step-card[data-step="1"]');
     }
 
-    if (!stepCard || !timelineStep) {
-        activateStep("1");
-        return;
+    const activeCard = document.querySelector(".step-card.active");
+    if (activeCard && activeCard !== stepCard) {
+        activeCard.classList.remove("active");
+        activeCard.classList.add("exiting");
+        activeCard.addEventListener("animationend", function handler() {
+            activeCard.classList.remove("exiting");
+            activeCard.classList.add("d-none");
+            activeCard.removeEventListener('animationend', handler);
+        });
     }
 
-    // Removing active class from current step card
-    activeCard.classList.remove("active");
-    // activeCard.classList.add("d-none");
-    activeCard.classList.add("exiting");
-    activeCard.addEventListener("animationend", function handler() {
-        activeCard.classList.remove("exiting");
-        activeCard.classList.add("d-none");
-        activeCard.removeEventListener('animationend', handler);
+    stepCard.classList.add("active");
+    stepCard.classList.remove("d-none", "exiting");
+
+    document.querySelectorAll(".wizard-step").forEach((btn) => {
+        const isCurrent = btn.dataset.step === step;
+        btn.classList.toggle("active", isCurrent);
+        if (isCurrent) {
+            btn.setAttribute("aria-current", "step");
+        } else {
+            btn.removeAttribute("aria-current");
+        }
     });
 
-    // Removing active class from current timeline step
-    activeTimeline.classList.remove("active");
+    if (step === SUMMARY_STEP) {
+        validateEvent();
+        renderSummary();
+    }
+    updateProgress(step);
 
-    // Activating correct step card
-    stepCard.classList.add("active");
-    stepCard.classList.remove("d-none");
-
-    // Activating correct timeline step
-    timelineStep.classList.add("active");
-}
-
-
-function toggleDescrVisibility() {
-    const descrRow = document.querySelector("#descriptionRow");
-    const addDescrY = document.querySelector("#addDescrY");
-    if (addDescrY.checked) {
-        descrRow.style.display = "block";
-    } else {
-        descrRow.style.display = "none";
+    // On small screens the top of the new step may be out of view
+    const progress = document.querySelector(".wizard-progress");
+    const top = progress.getBoundingClientRect().top;
+    if (top < 0) {
+        window.scrollTo({ top: window.scrollY + top - 80, behavior: "smooth" });
     }
 }
 
 
-function toggleLocVisibility() {
-    const locRow = document.querySelector("#locationRow");
-    const addLocY = document.querySelector("#addLocY");
-    if (addLocY.checked) {
-        locRow.style.display = "block";
-    } else {
-        locRow.style.display = "none";
+function updateProgress(step) {
+    const text = document.querySelector("#wizardProgressText");
+    if (String(step) === SUMMARY_STEP) {
+        text.innerText = gettext("Summary");
+        return;
     }
+    const label = document.querySelector(`.wizard-step[data-step="${step}"] .wizard-step-label`).innerText.trim();
+    text.innerText = interpolate(gettext("Step %s of %s"), [step, TOTAL_STEPS]) + " · " + label;
 }
 
 
-function toggleParkVisibility() {
-    const parkRow = document.querySelector("#parkingRow");
-    const addParkY = document.querySelector("#addParkY");
-    if (addParkY.checked) {
-        parkRow.style.display = "block";
-    } else {
-        parkRow.style.display = "none";
+function focusFirstInvalid(step) {
+    const invalid = document.querySelector(`.step-card[data-step="${step}"] .is-invalid`);
+    if (invalid) {
+        invalid.focus({ preventScroll: true });
+        invalid.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 }
 
 
 function updatePermissionDescriptions() {
-    const checkAddParticipant = document.querySelector("#checkAddParticipant").checked;
-    const checkEditParticipant = document.querySelector("#checkEditParticipant").checked;
-    const checkRemoveParticipant = document.querySelector("#checkRemoveParticipant").checked;
-
-    const whoCanAdd = document.querySelector("#whoCanAdd");
-    const whoCanEdit = document.querySelector("#whoCanEdit");
-    const whoCanRemove = document.querySelector("#whoCanRemove");
-
-    let iconCanAdd = "lock fa-shake";
-    let iconCanEdit = "lock fa-shake";
-    let iconCanRemove = "lock fa-shake";
-    
-    let textCanAdd = gettext("Administrator only");
-    let textCanEdit = gettext("Administrator only");
-    let textCanRemove = gettext("Administrator only");
-    
-    let colorCanAdd = "red";
-    let colorCanEdit = "red";
-    let colorCanRemove = "red";
-    
-    if (checkAddParticipant) {
-        iconCanAdd = "lock-open fa-beat";
-        textCanAdd = gettext("Anyone");
-        colorCanAdd = "green";
-    }
-
-    if (checkEditParticipant) {
-        iconCanEdit = "lock-open fa-beat";
-        textCanEdit = gettext("Anyone");
-        colorCanEdit = "green";
-    }
-
-    if (checkRemoveParticipant) {
-        iconCanRemove = "lock-open fa-beat";
-        textCanRemove = gettext("Anyone");
-        colorCanRemove = "green";
-    }
-    
-    whoCanAdd.innerHTML = `<i class="fa-solid fa-${iconCanAdd}" style="--fa-animation-iteration-count:1;"></i> ${textCanAdd}`;
-    whoCanAdd.style.color = colorCanAdd;
-    whoCanEdit.innerHTML = `<i class="fa-solid fa-${iconCanEdit}" style="--fa-animation-iteration-count:1;"></i> ${textCanEdit}`;
-    whoCanEdit.style.color = colorCanEdit;
-    whoCanRemove.innerHTML = `<i class="fa-solid fa-${iconCanRemove}" style="--fa-animation-iteration-count:1;"></i> ${textCanRemove}`;
-    whoCanRemove.style.color = colorCanRemove;
+    [
+        ["#checkAddParticipant", "#whoCanAdd"],
+        ["#checkEditParticipant", "#whoCanEdit"],
+        ["#checkRemoveParticipant", "#whoCanRemove"],
+    ].forEach(([checkSelector, textSelector]) => {
+        const isOpen = document.querySelector(checkSelector).checked;
+        const textElement = document.querySelector(textSelector);
+        textElement.innerHTML = `<i class="fa-solid fa-${isOpen ? "lock-open" : "lock"}" aria-hidden="true"></i> `
+            + (isOpen ? gettext("Anyone") : gettext("Administrator only"));
+        textElement.classList.toggle("permission-open", isOpen);
+    });
 }
 
-function selectEventTheme(clickedItem) {
-    if (!clickedItem) {
+
+function selectEventTheme(tile) {
+    if (!tile) {
         return false;
     }
-    if (clickedItem.classList.contains("thumbnail-selected")) {
-        return true;
+    document.querySelectorAll(".theme-tile").forEach((element) => {
+        element.classList.remove("theme-selected");
+        if (!element.classList.contains("theme-more")) {
+            element.setAttribute("aria-pressed", "false");
+        }
+    });
+    tile.classList.add("theme-selected");
+    tile.setAttribute("aria-pressed", "true");
+    if (tile.classList.contains("theme-extra")) {
+        showAllThemes();
     }
+}
 
-    document.querySelectorAll(".thumbnail-selected").forEach((element) => {
-        element.classList.remove("thumbnail-selected");
-    })
-    clickedItem.classList.add("thumbnail-selected");
+
+function showAllThemes() {
+    document.querySelectorAll(".theme-extra").forEach((tile) => {
+        tile.classList.remove("d-none");
+    });
+    document.querySelector("#btnMoreThemes").classList.add("d-none");
+}
+
+
+function getSelectedTheme() {
+    const selected = document.querySelector(".theme-tile.theme-selected");
+    return (selected && selected.dataset.theme) ? selected.dataset.theme : "";
 }
 
 
 function togglePswVisibility() {
     const passwordRows = document.querySelectorAll(".password-row");
-    const checkPrivateEvent = document.querySelector("#checkPrivateEvent");
-    const toShow = checkPrivateEvent.checked;
-    if (toShow) {
-        passwordRows.forEach((row) => {
+    const toShow = document.querySelector("#checkPrivateEvent").checked;
+    passwordRows.forEach((row) => {
+        if (toShow) {
             row.style.display = "block";
             row.style.animationPlayState = "running";
-        });
-    } else {
-        passwordRows.forEach((row) => {
+        } else {
             row.style.display = "none";
-            row.querySelector("input").value = "";
-        });
-    }
+            const input = row.querySelector("input");
+            input.value = "";
+            setInvalid(input, false);
+        }
+    });
 }
 
 
 function updateCharCount() {
     const eventDescription = document.querySelector("#eventDescription");
     const maxLength = parseInt(eventDescription.getAttribute("maxlength"));
-    const countSpan = document.querySelector("#descrCharCount");
-    
-    let remaining = maxLength - eventDescription.value.length;
-    if (remaining < 0) {
-        remaining = 0;
-    }
-    countSpan.innerText = remaining;
+    const remaining = Math.max(maxLength - eventDescription.value.length, 0);
+    document.querySelector("#descrCharCount").innerText = remaining;
 }
 
 
-function createNewDate() {
-    const dateRow = document.querySelector("#dateRow");
-    const firstDate = dateRow.querySelector("#dateInp"); // First date input field
+/* ---------- Dates ---------- */
 
-    if (firstDate.value == '') {
-        setInvalid(firstDate, true, gettext("You have to choose at least one date."));
+function getLanguage() {
+    return document.querySelector("#wizard").dataset.lang || undefined;
+}
+
+
+function formatDay(dateString, options) {
+    return new Intl.DateTimeFormat(getLanguage(), options).format(new Date(dateString.slice(0, 10) + "T00:00"));
+}
+
+
+function formatFullDate(dateString) {
+    return formatDay(dateString, { weekday: "short", day: "numeric", month: "short" }) + " · " + dateString.slice(11, 16);
+}
+
+
+function addDate() {
+    const dateInp = document.querySelector("#dateInp");
+    const value = dateInp.value;
+    if (!value) {
         return false;
-    } else {
-        const btnSave = document.querySelector("#btnSaveEvent");
-        btnSave.disabled = false;
-        btnSave.classList.remove("visually-hidden");
     }
-
-    // Add new w-100
-    const new100 = document.createElement("div");
-    new100.classList.add("w-100");
-
-    // Add new date input col
-    const newDateCol = document.createElement("div");
-    newDateCol.classList.add("col-8", "col-md-4", "mb-3", "appearing");
-    const newFormDiv =  document.createElement("div");
-    newFormDiv.classList.add("form-floating", "mb-3");
-    const newDateInp = document.createElement("input");
-    newDateInp.setAttribute("type","datetime-local");
-    newDateInp.setAttribute("name","eventDate");
-    newDateInp.classList.add("form-control");
-    newDateInp.setAttribute("min", new Date().toISOString().slice(0,new Date().toISOString().lastIndexOf(":")));
-    const newDateLabel = document.createElement("label");
-    newDateLabel.setAttribute("for", "eventDate");
-    newDateLabel.innerText = gettext("Event Date");
-    newFormDiv.appendChild(newDateInp);
-    newFormDiv.appendChild(newDateLabel);
-    newDateCol.appendChild(newFormDiv);
-
-    // Add new button col
-    const newBtnCol = document.createElement("div");
-    newBtnCol.classList.add("col-4", "col-md-8", "mb-3", "fs-1", "align-middle");
-
-    // New btn del
-    const newBtnDel = document.createElement("i");
-    newBtnDel.classList.add("fa-solid", "fa-trash-can", "fs-1", "cursor-pointer", "remove-date", "text-danger");
-    newBtnDel.onclick = () => {
-        new100.remove();
-        newDateCol.remove();
-        newBtnCol.remove();
-        saveLocally(); // Save event data
+    if (selectedDates.includes(value)) {
+        setInvalid(dateInp, true, gettext("This date has already been added."));
+        return false;
     }
-    newBtnCol.appendChild(newBtnDel);
-
-    //Append new children
-    dateRow.appendChild(new100);
-    dateRow.appendChild(newDateCol);
-    dateRow.appendChild(newBtnCol);
-
-    // Event listener for new input
-    newDateInp.addEventListener('change', saveLocally);
-
-    // Set new input value to first date and reset first date value
-    newDateInp.value = firstDate.value;
-    firstDate.value = "";
-    setInvalid(firstDate, false);
-
-    // Show notification for the added date
-    notify(gettext("Date added"));
-}
-
-function updateDuration() {
-    const durationText = document.querySelector("#durationText");
-    const durationDays = parseInt(document.querySelector("#durationDays").value);
-    const durationHours = parseInt(document.querySelector("#durationHours").value);
-    const durationMinutes = parseInt(document.querySelector("#durationMinutes").value);
-
-    let text = "";
-
-    if (durationDays > 0) {
-        text += durationDays + gettext("d") + " ";
-    }
-
-    if (durationHours > 0) {
-        text += durationHours + "h" + " ";
-    }
-
-    if (durationMinutes > 0) {
-        text += durationMinutes + "min"
-    }
-
-    durationText.innerText = text;
-}
-
-function createNewParticipant(partName=null) {
-    const partRow = document.querySelector("#participantRow");
-    const partInp = document.querySelector("#participantInp");
-
-    if (partName === null) {
-        partName = partInp.value;
-    }
-
-    if (partName.replaceAll(" ", "").length === 0) {
-        setInvalid(partInp, true);
+    if (selectedDates.length >= MAX_DATES) {
+        setInvalid(dateInp, true, interpolate(gettext("You can add up to %s dates."), [MAX_DATES]));
         return false;
     }
 
-    // Add new w-100
-    const new100 = document.createElement("div");
-    new100.classList.add("w-100");
+    selectedDates.push(value);
+    selectedDates.sort();
+    dateInp.value = "";
+    setInvalid(dateInp, false);
+    renderDates();
+    return true;
+}
 
-    // Add new date input col
-    const newParticipantCol = document.createElement("div");
-    newParticipantCol.classList.add("col-8", "col-md-4", "mb-3", "appearing");
-    const newFormDiv =  document.createElement("div");
-    newFormDiv.classList.add("form-floating", "mb-3");
-    const newParticipantInp = document.createElement("input");
-    newParticipantInp.setAttribute("type","text");
-    newParticipantInp.setAttribute("name","participantName");
-    newParticipantInp.setAttribute("maxlength","30");
-    newParticipantInp.classList.add("form-control");
-    const newParticipantLabel = document.createElement("label");
-    newParticipantLabel.setAttribute("for", "participantName");
-    newParticipantLabel.innerText = gettext("Participant");
-    newFormDiv.appendChild(newParticipantInp);
-    newFormDiv.appendChild(newParticipantLabel);
-    newParticipantCol.appendChild(newFormDiv);
 
-    // Add new button col
-    const newBtnCol = document.createElement("div");
-    newBtnCol.classList.add("col-4", "col-md-8", "mb-3", "fs-1", "align-middle");
-
-    // New btn del
-    const newBtnDel = document.createElement("i");
-    newBtnDel.classList.add("fa-solid", "fa-trash-can", "fs-1", "cursor-pointer", "remove-date", "text-danger");
-    newBtnDel.onclick = () => {
-        new100.remove();
-        newParticipantCol.remove();
-        newBtnCol.remove();
-        saveLocally(); // Save event data
-    }
-    newBtnCol.appendChild(newBtnDel);
-
-    //Append new children
-    partRow.appendChild(new100);
-    partRow.appendChild(newParticipantCol);
-    partRow.appendChild(newBtnCol);
-
-    // Event listener for new input
-    newParticipantInp.addEventListener('change', saveLocally);
-
-    // Set new input value to participant's name
-    newParticipantInp.value = partName;
-    partInp.value = "";
-    setInvalid(partInp, false);
-
-    // Saving event's data after adding new participant
+function removeDate(value) {
+    selectedDates = selectedDates.filter((d) => d !== value);
+    renderDates();
     saveLocally();
-    notify(gettext("Participant added"));
+}
+
+
+function renderDates() {
+    const container = document.querySelector("#selectedDates");
+    container.innerHTML = "";
+
+    // Grouping the selected dates by day
+    const days = {};
+    selectedDates.forEach((d) => {
+        const day = d.slice(0, 10);
+        (days[day] = days[day] || []).push(d);
+    });
+
+    Object.keys(days).sort().forEach((day) => {
+        const row = document.createElement("div");
+        row.classList.add("date-day");
+
+        const leaf = document.createElement("div");
+        leaf.classList.add("date-mini-leaf");
+        leaf.setAttribute("aria-hidden", "true");
+        [
+            ["date-mini-month", formatDay(day, { month: "short" })],
+            ["date-mini-weekday", formatDay(day, { weekday: "short" })],
+            ["date-mini-day", String(parseInt(day.slice(8, 10)))],
+        ].forEach(([className, text]) => {
+            const span = document.createElement("span");
+            span.classList.add(className);
+            span.textContent = text;
+            leaf.appendChild(span);
+        });
+        row.appendChild(leaf);
+
+        const times = document.createElement("div");
+        times.classList.add("pill-list");
+        days[day].forEach((d) => {
+            times.appendChild(createPill(d.slice(11, 16), formatFullDate(d), () => removeDate(d)));
+        });
+        row.appendChild(times);
+        container.appendChild(row);
+    });
+}
+
+
+function createPill(text, fullText, onRemove) {
+    const pill = document.createElement("span");
+    pill.classList.add("wizard-pill");
+
+    const label = document.createElement("span");
+    label.textContent = text;
+    pill.appendChild(label);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.classList.add("wizard-pill-remove");
+    btn.setAttribute("aria-label", interpolate(gettext("Remove %s"), [fullText]));
+    btn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+    btn.addEventListener('click', onRemove);
+    pill.appendChild(btn);
+    return pill;
+}
+
+
+/* ---------- Duration ---------- */
+
+function selectDuration(value) {
+    document.querySelectorAll(".duration-chip").forEach((chip) => {
+        const isSelected = chip.dataset.minutes === value;
+        chip.classList.toggle("active", isSelected);
+        chip.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    const custom = document.querySelector("#durationCustom");
+    if (value === "custom") {
+        custom.classList.remove("d-none");
+        return;
+    }
+    custom.classList.add("d-none");
+    setDurationInputs(parseInt(value));
+    clearDurationErrors();
+}
+
+
+function setDurationInputs(totalMinutes) {
+    document.querySelector("#durationDays").value = Math.floor(totalMinutes / (24 * 60));
+    document.querySelector("#durationHours").value = Math.floor((totalMinutes % (24 * 60)) / 60);
+    document.querySelector("#durationMinutes").value = totalMinutes % 60;
+}
+
+
+// Custom duration fields: selector, maximum value and error message
+const DURATION_FIELDS = [
+    ["#durationDays", 30, () => gettext("Days must be between 0 and %s.")],
+    ["#durationHours", 23, () => gettext("Hours must be between 0 and %s.")],
+    ["#durationMinutes", 59, () => gettext("Minutes must be between 0 and %s.")],
+];
+
+
+function readDurationInput(selector, max) {
+    const raw = document.querySelector(selector).value.trim();
+    const value = Number(raw === "" ? 0 : raw);
+    if (!Number.isInteger(value) || value < 0 || value > max) {
+        return null;
+    }
+    return value;
+}
+
+
+function getDuration() {
+    const values = DURATION_FIELDS.map(([selector, max]) => readDurationInput(selector, max));
+    if (values.includes(null)) {
+        return null;
+    }
+    const [days, hours, minutes] = values;
+    return (days * 24 * 60) + (hours * 60) + minutes;
+}
+
+
+function showDurationError(message, isZeroError = false) {
+    const errorElement = document.querySelector("#durationError");
+    errorElement.textContent = message;
+    errorElement.dataset.zeroError = isZeroError ? "1" : "";
+}
+
+
+function refreshDurationErrors() {
+    // While typing, the highlight is removed from the fields that have been corrected
+    const errorElement = document.querySelector("#durationError");
+    if (errorElement.dataset.zeroError) {
+        if (getDuration() !== 0) {
+            clearDurationErrors();
+        }
+        return;
+    }
+    let message = "";
+    DURATION_FIELDS.forEach(([selector, max, text]) => {
+        const input = document.querySelector(selector);
+        if (!input.classList.contains("is-invalid")) {
+            return;
+        }
+        if (readDurationInput(selector, max) === null) {
+            message = message || interpolate(text(), [max]);
+        } else {
+            setInvalid(input, false);
+        }
+    });
+    showDurationError(message);
+}
+
+
+function clearDurationErrors() {
+    DURATION_FIELDS.forEach(([selector]) => setInvalid(document.querySelector(selector), false));
+    showDurationError("");
+}
+
+
+function validateDuration() {
+    // Only the wrong fields are highlighted, with a message explaining the limit
+    clearDurationErrors();
+    let message = "";
+    DURATION_FIELDS.forEach(([selector, max, text]) => {
+        if (readDurationInput(selector, max) === null) {
+            setInvalid(document.querySelector(selector), true);
+            if (!message) {
+                message = interpolate(text(), [max]);
+            }
+        }
+    });
+    if (!message && getDuration() === 0) {
+        DURATION_FIELDS.forEach(([selector]) => setInvalid(document.querySelector(selector), true));
+        showDurationError(gettext("The duration must be longer than zero."), true);
+        return false;
+    }
+    showDurationError(message);
+    return message === "";
+}
+
+
+function formatDuration(totalMinutes) {
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const minutes = totalMinutes % 60;
+    const parts = [];
+    if (days > 0) {
+        parts.push(days + gettext("d"));
+    }
+    if (hours > 0) {
+        parts.push(hours + "h");
+    }
+    if (minutes > 0) {
+        parts.push(minutes + "min");
+    }
+    return parts.join(" ");
+}
+
+
+/* ---------- Participants ---------- */
+
+function createNewParticipant() {
+    const participantInp = document.querySelector("#participantInp");
+    const name = participantInp.value.trim().slice(0, 30);
+    if (!name) {
+        return false;
+    }
+    participantNames.push(name);
+    participantInp.value = "";
+    renderParticipants();
+    saveLocally();
+    return true;
+}
+
+
+function renderParticipants() {
+    const list = document.querySelector("#participantList");
+    list.innerHTML = "";
+    participantNames.forEach((name, index) => {
+        list.appendChild(createPill(name, name, () => {
+            participantNames.splice(index, 1);
+            renderParticipants();
+            saveLocally();
+        }));
+    });
+}
+
+
+/* ---------- Validation ---------- */
+
+function checkRequired(element, message) {
+    if (element.value.trim().length === 0) {
+        setInvalid(element, true, message);
+        return false;
+    }
+    setInvalid(element, false);
+    return true;
+}
+
+
+function validatePasswords() {
+    const eventPassword1 = document.querySelector("#eventPassword1");
+    const eventPassword2 = document.querySelector("#eventPassword2");
+    if (!document.querySelector("#checkPrivateEvent").checked) {
+        setInvalid(eventPassword1, false);
+        setInvalid(eventPassword2, false);
+        return true;
+    }
+
+    if (eventPassword1.value === "" || eventPassword2.value === "") {
+        setInvalid(eventPassword1, true, gettext("You need to enter a password if you want to make the event private."));
+        return false;
+    }
+    if (eventPassword1.value.length < PASSWORD_MIN_LENGTH) {
+        setInvalid(eventPassword1, true, interpolate(gettext("The password must be at least %s characters long."), [PASSWORD_MIN_LENGTH]));
+        return false;
+    }
+    setInvalid(eventPassword1, false);
+    if (eventPassword1.value !== eventPassword2.value) {
+        setInvalid(eventPassword2, true, gettext("Passwords don't match."));
+        return false;
+    }
+    setInvalid(eventPassword2, false);
+    return true;
+}
+
+
+function validateStep(step) {
+    let isValid = true;
+
+    if (step === "1") {
+        isValid = checkRequired(document.querySelector("#eventTitle"), gettext("Insert a title for your event."));
+    } else if (step === "2") {
+        const dateInp = document.querySelector("#dateInp");
+        if (selectedDates.length === 0) {
+            setInvalid(dateInp, true, gettext("You have to choose at least one date."));
+            isValid = false;
+        } else {
+            setInvalid(dateInp, false);
+        }
+        if (!validateDuration()) {
+            isValid = false;
+        }
+    } else if (step === "4") {
+        const authorOk = checkRequired(document.querySelector("#eventAuthor"), gettext("Choose a nickname."));
+        const passwordsOk = validatePasswords();
+        isValid = authorOk && passwordsOk;
+    }
+
+    setStepStatus(step, isValid ? "complete" : "error");
+    return isValid;
 }
 
 
 function validateEvent() {
-    validated = true;
-
-    // Check #0 Author
-    const author = document.querySelector("#eventAuthor");
-    if (author.value.replaceAll(" ", "").length == 0) {
-        setInvalid(author, true, gettext("Choose a nickname."));
-        setStepStatus("1", "error");
-        validated = false;
-    } else {
-        setInvalid(author, false);
-        setStepStatus("1", "complete");
-    }
-
-    // Check #1 Title
-    const title = document.querySelector("#eventTitle");
-    if (title.value.replaceAll(" ", "").length == 0) {
-        setInvalid(title, true, gettext("Insert a title for your event."));
-        setStepStatus("2", "error");
-        validated = false;
-    } else {
-        setInvalid(title, false);
-        setStepStatus("2", "complete");
-    }
-
-    // Check #2 Description
-    const descSwitch = document.querySelector("#addDescrY");
-    const description = document.querySelector("#eventDescription");
-    if (descSwitch.checked) {
-        if (description.value.replaceAll(" ", "").length == 0) {
-            setInvalid(description, true, gettext("Please enter a location."));
-            validated = false;
-            setStepStatus("3", "error");
-        } else {
-            setInvalid(description, false);
-            setStepStatus("3", "complete");
+    // Returns the first step with errors (null if everything is valid)
+    let firstError = null;
+    ["1", "2", "3", "4"].forEach((step) => {
+        if (!validateStep(step) && firstError === null) {
+            firstError = step;
         }
-    } else {
-        setInvalid(description, false);
-        setStepStatus("3", "complete");
-    }
-
-    // Check #3 Location
-    const locSwitch = document.querySelector("#addLocY");
-    const location = document.querySelector("#eventLocation");
-    let step4Status = "complete";
-    if (locSwitch.checked) {
-        if (location.value.replaceAll(" ", "").length == 0) {
-            setInvalid(location, true, gettext("Please enter a location."));
-            validated = false;
-            step4Status = "error";
-        } else {
-            setInvalid(location, false);
-        }
-    } else {
-        setInvalid(location, false);
-    }
-
-    // Check #4 Parking
-    const parkSwitch = document.querySelector("#addParkY");
-    const parking = document.querySelector("#eventParking");
-    if (parkSwitch.checked && locSwitch.checked) {
-        if (parking.value.replaceAll(" ", "").length == 0) {
-            setInvalid(parking, true, gettext("Please enter a parking location."));
-            validated = false;
-            step4Status = "error";
-        } else {
-            setInvalid(parking, false);
-        }
-    } else {
-        setInvalid(parking, false);
-    }
-    setStepStatus("4", step4Status);
-
-    //Check #5 Date and time
-    const firstDate = document.querySelector("#dateInp");
-    const dates = document.querySelectorAll("[name='eventDate']");
-    if (dates.length == 0) {
-        setInvalid(firstDate, true, gettext("You have to choose at least one date."));
-        validated = false;
-        setStepStatus("5", "error");
-    } else {
-        setInvalid(firstDate, false);
-        setStepStatus("5", "complete");
-    }
-
-    // Check #6 Private event
-    const isPrivate = document.querySelector("#checkPrivateEvent").checked;
-    const eventPassword1 = document.querySelector("#eventPassword1");
-    const eventPassword2 = document.querySelector("#eventPassword2");
-    if (isPrivate) {
-        // Check #6.1 passwords filled
-        if (eventPassword1.value == "" || eventPassword2.value == "") {
-            setInvalid(
-                eventPassword1,
-                true,
-                gettext("You need to enter a password if you want to make the event private.")
-            );
-            validated = false;
-            setStepStatus("9", "error");
-        } else {
-            setInvalid(eventPassword1, false);
-            setStepStatus("9", "complete");
-        }
-        // Check #6.2 passwords match
-        if (eventPassword1.value !== eventPassword2.value) {
-            setInvalid(
-                eventPassword2,
-                true,
-                gettext("Passwords don't match.")
-            );
-            validated = false;
-            setStepStatus("9", "error");
-        } else {
-            setInvalid(eventPassword2, false);
-        }
-    } else {
-        setInvalid(eventPassword1, false);
-        setStepStatus("9", "complete");
-    }
-
-    // Setting optional steps as complete
-    setStepStatus("6", "complete");
-    setStepStatus("7", "complete");
-    setStepStatus("8", "complete");
-
-    return validated;
+    });
+    return firstError;
 }
 
 
+/* ---------- Summary ---------- */
+
+function summaryRow(icon, step, label, contentElements) {
+    const row = document.createElement("div");
+    row.classList.add("summary-row");
+
+    const iconSpan = document.createElement("span");
+    iconSpan.classList.add("summary-icon");
+    iconSpan.innerHTML = `<i class="fa-solid fa-${icon}" aria-hidden="true"></i>`;
+    row.appendChild(iconSpan);
+
+    const body = document.createElement("div");
+    body.classList.add("summary-body");
+    const labelSpan = document.createElement("span");
+    labelSpan.classList.add("summary-label");
+    labelSpan.textContent = label;
+    body.appendChild(labelSpan);
+    contentElements.forEach((element) => body.appendChild(element));
+    row.appendChild(body);
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.classList.add("summary-edit");
+    editBtn.dataset.editStep = step;
+    editBtn.textContent = gettext("Edit");
+    editBtn.setAttribute("aria-label", gettext("Edit") + ": " + label);
+    row.appendChild(editBtn);
+
+    // Highlighting sections with errors
+    if (document.querySelector(`.wizard-step[data-step="${step}"]`).classList.contains("error")) {
+        row.classList.add("summary-row-error");
+    }
+    return row;
+}
+
+
+function textElement(text, className) {
+    const span = document.createElement("span");
+    span.classList.add(className);
+    span.textContent = text;
+    return span;
+}
+
+
+function stepLabel(step) {
+    return document.querySelector(`.wizard-step[data-step="${step}"] .wizard-step-label`).innerText.trim();
+}
+
+
+function renderSummary() {
+    const summary = document.querySelector("#eventSummary");
+    summary.innerHTML = "";
+
+    // What
+    const title = document.querySelector("#eventTitle").value.trim();
+    const description = document.querySelector("#eventDescription").value.trim();
+    summary.appendChild(summaryRow("book-open", "1", stepLabel("1"), [
+        textElement(title || gettext("Missing title"), title ? "summary-main" : "summary-missing"),
+        textElement(description || gettext("No description"), "summary-sub"),
+    ]));
+
+    // When
+    const pills = document.createElement("div");
+    pills.classList.add("summary-pills");
+    selectedDates.forEach((d) => pills.appendChild(textElement(formatFullDate(d), "summary-pill")));
+    const duration = getDuration();
+    summary.appendChild(summaryRow("calendar-day", "2", stepLabel("2"), [
+        selectedDates.length ? pills : textElement(gettext("No date selected"), "summary-missing"),
+        textElement(gettext("Duration") + ": " + (duration ? formatDuration(duration) : "-"), "summary-sub"),
+    ]));
+
+    // Where
+    const location = document.querySelector("#eventLocation").value.trim();
+    const parking = document.querySelector("#eventParking").value.trim();
+    const whereElements = [textElement(location || gettext("No location"), location ? "summary-main" : "summary-sub")];
+    if (parking) {
+        whereElements.push(textElement(gettext("Parking") + ": " + parking, "summary-sub"));
+    }
+    summary.appendChild(summaryRow("location-dot", "3", stepLabel("3"), whereElements));
+
+    // Details
+    const author = document.querySelector("#eventAuthor").value.trim();
+    const selectedTheme = document.querySelector(".theme-tile.theme-selected .theme-tile-name");
+    const allParticipants = (author ? [author] : []).concat(participantNames);
+    const isPrivate = document.querySelector("#checkPrivateEvent").checked;
+    summary.appendChild(summaryRow("star", "4", stepLabel("4"), [
+        textElement(gettext("Organizer") + ": " + (author || "-"), author ? "summary-line" : "summary-missing"),
+        textElement(gettext("Theme") + ": " + (selectedTheme ? selectedTheme.innerText.trim() : "-"), "summary-line"),
+        textElement(gettext("Participants") + ": " + (allParticipants.join(", ") || "-"), "summary-line"),
+        textElement(isPrivate ? gettext("Private event, protected by password") : gettext("Public event: anyone with the link can participate"), "summary-line"),
+    ]));
+}
+
+
+/* ---------- Local draft and saving ---------- */
+
 function saveLocally() {
-    const author = document.getElementById("eventAuthor").value;
-    const eventTitle = document.querySelector("#eventTitle").value;
-    const eventDescription = document.querySelector("#eventDescription").value;
-    const locationActive = document.querySelector("#addLocY").checked;
-    const eventLocation = document.querySelector("#eventLocation").value;
-    const parkingActive = document.querySelector("#addParkY").checked;
-    const eventParking = document.querySelector("#eventParking").value;
-    const eventDates = document.querySelectorAll("[name='eventDate']");
-    let eventDuration = 60; // default duration is 1 hour
-    const participants = document.querySelectorAll("[name='participantName']");
+    const location = document.querySelector("#eventLocation").value.trim();
+    const parking = document.querySelector("#eventParking").value.trim();
+    const duration = getDuration();
 
-    // Settings
-    const addParticipant = document.querySelector("#checkAddParticipant").checked;
-    const editParticipant = document.querySelector("#checkEditParticipant").checked;
-    const removeParticipant = document.querySelector("#checkRemoveParticipant").checked;
-    
-    // Populating date list
-    let dateList = [];
-    eventDates.forEach((item) => {
-        dateList.push(item.value);
-    });
-
-    // Populating participant list
-    let participantList = [];
-    participants.forEach((item) => {
-        participantList.push({
-            name: item.value,
-            dates: []
-        });
-    });
-
-    // Event duration
-    const durationDays = parseInt(document.querySelector("#durationDays").value);
-    const durationHours = parseInt(document.querySelector("#durationHours").value);
-    const durationMinutes = parseInt(document.querySelector("#durationMinutes").value);
-    eventDuration = (durationDays * 24 * 60) + (durationHours * 60) + durationMinutes;
-
-    // Set event theme
-    let selectedTheme = document.querySelector(".thumbnail-selected").dataset.theme;
-    if (!selectedTheme) {
-        selectedTheme = "";
-    }
-
-    // Security (passwords are never saved in localStorage)
-    const privateEvent = document.querySelector("#checkPrivateEvent").checked;
-
-    // Create unsaved event object
-    unsavedEvent = {
-        author: author,
-        title: eventTitle.trim(),
-        description: eventDescription.trim(),
-        has_location: locationActive,
-        location: eventLocation,
-        has_parking: parkingActive,
-        parking: eventParking,
-        dates: dateList,
-        duration: eventDuration,
-        participants: participantList,
-        event_theme: selectedTheme,
+    const unsavedEvent = {
+        author: document.querySelector("#eventAuthor").value,
+        title: document.querySelector("#eventTitle").value.trim(),
+        description: document.querySelector("#eventDescription").value.trim(),
+        has_location: location.length > 0,
+        location: location,
+        has_parking: parking.length > 0,
+        parking: parking,
+        dates: [...selectedDates],
+        duration: duration || 60,
+        participants: participantNames.map((name) => ({ name: name, dates: [] })),
+        event_theme: getSelectedTheme(),
         settings: {
-            add_participant: addParticipant,
-            edit_participant: editParticipant,
-            remove_participant: removeParticipant
+            add_participant: document.querySelector("#checkAddParticipant").checked,
+            edit_participant: document.querySelector("#checkEditParticipant").checked,
+            remove_participant: document.querySelector("#checkRemoveParticipant").checked
         },
-        private_event: privateEvent
-    }
+        // Security (passwords are never saved in localStorage)
+        private_event: document.querySelector("#checkPrivateEvent").checked
+    };
 
-    // Save event data to local storage
     localStorage.setItem("unsavedEvent", JSON.stringify(unsavedEvent));
 }
 
+
 async function sendEventToServer() {
+    // Making sure the latest values are included
+    saveLocally();
+
+    const firstError = validateEvent();
+    if (firstError !== null) {
+        activateStep(firstError);
+        showPageMsg("alert-danger", gettext("Please, check input fields."));
+        return false;
+    }
+
     const data = JSON.parse(localStorage.getItem("unsavedEvent"));
 
     let csrftoken = getCookie('csrftoken');
@@ -809,29 +856,8 @@ async function sendEventToServer() {
         csrftoken = document.querySelector("input[name=csrfmiddlewaretoken]").value;
     }
 
-    const isValidated = validateEvent();
-
-    if (!isValidated) {
-        showPageMsg("alert-danger", gettext("Please, check input fields."));
-        return false;
-    }
-
     // Adding author to event participants
-    authorPart = [{name: data["author"], dates: []}];
-    data["participants"] = authorPart.concat(data["participants"]);
-
-    // Check if description is not active
-    if (document.querySelector("#addDescrN").checked) {
-        data.description = "";
-    }
-
-    // Set event theme
-    const selectedTheme = document.querySelector(".thumbnail-selected").dataset.theme;
-    if (selectedTheme) {
-        data["event_theme"] = selectedTheme;
-    } else {
-        data["event_theme"] = "";
-    }
+    data["participants"] = [{name: data["author"], dates: []}].concat(data["participants"]);
 
     // Passwords are read from the form only when sending (never stored locally)
     data["password_1"] = document.querySelector("#eventPassword1").value;
@@ -848,6 +874,8 @@ async function sendEventToServer() {
         credentials: 'include',
     };
 
+    const btnSave = document.querySelector("#btnSaveEvent");
+    btnSave.disabled = true;
     showLoading();
 
     await fetch('/save-event/', initObject)
@@ -861,6 +889,9 @@ async function sendEventToServer() {
         .catch(function (err) {
             showPageMsg("alert-danger", gettext("An error has occurred. Please try again later."));
             removeLoading();
+        })
+        .finally(function () {
+            btnSave.disabled = false;
         });
 }
 
@@ -871,101 +902,160 @@ function eventCreatedSuccessfully(data) {
         return false;
     }
 
-    const eventTitle = document.querySelector("#eventTitle").value;
-
-    // Delete page content
-    const section = document.querySelector(".section");
-    section.innerHTML = ""; // Empty the section area
-
-    // Removing old alert (if present)
-    const oldAlert = document.querySelector(".alert");
-    if (oldAlert) {
-        oldAlert.remove();
-    }
-
-    // Changing page titles
-    document.querySelector("h1").innerText = gettext("Event created");
-    document.querySelector("h2").innerText = gettext("Your event has been successfully created");
-
-    // Created event's data
-    const itemID = data.item_id;
-    const adminKey = data.admin_key;
-
-    // Setting dark/light class for buttons
-    const darkLightClass = document.body.classList.contains("dark-mode") ? "btn-light" : "btn-dark";
-
-    // New HTML content for the section div
-    const newHTMLContent = `
-        <h1><i class="fa-solid fa-book-open"></i>&nbsp;${escapeHtml(eventTitle)}</h1>
-        <hr>
-
-        <div class="alert alert-info mb-3">
-            <i class="fa-solid fa-floppy-disk fa-beat"></i>
-            ${gettext("The following links have been automatically saved to the history page")}
-        </div>
-
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2">
-            <div class="col mb-3 d-flex">
-                <div class="card rounded shadow w-100">
-                    <div class="card-body">
-                        <h3 class="card-title"><i class="fa-solid fa-user-group"></i> ${gettext("Participant URL")}</h3>
-                        <h4 class="card-text">
-                            <details>
-                                <summary><i class="fa-solid fa-link"></i> ${gettext("View URL")}</summary>
-                                <strong id="partURL">${window.location.href.replace("create-event/", "participate/" + itemID)}</strong>
-                            </details>
-                        </h4>
-                    </div>
-                    <div class="card-footer">
-                        ${generateShareBtn(window.location.href.replace("create-event/", "participate/" + itemID), eventTitle, itemID).innerHTML}
-                        <a href="${window.location.href.replace("create-event/", "participate/" + itemID)}" class="btn ${darkLightClass} m-2">
-                            <i class="fa-solid fa-user-group"></i> ${gettext("Participant page")}
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="col mb-3 d-flex">
-                <div class="card rounded shadow w-100">
-                    <div class="card-body">
-                        <h3 class="card-title"><i class="fa-regular fa-id-card"></i> ${gettext("Administration URL")}</h3>
-                        <h4 class="card-text">
-                            <details>
-                                <summary><i class="fa-solid fa-link"></i> ${gettext("View URL")}</summary>
-                                <strong id="adminURL">${window.location.href.replace("create-event/", "edit-event/" + itemID + "?k=" + adminKey)}</strong>
-                            </details>
-                        </h4>
-                        <div class="alert alert-warning text-center mb-2">
-                            <strong>
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                ${gettext("IMPORTANT: make sure to keep this link, it's the only way you'll be able to administrate your event.")}
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                            </strong>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        ${generateShareBtn(window.location.href.replace("create-event/", "edit-event/" + itemID + "?k=" + adminKey), eventTitle, itemID).innerHTML}
-                        <a href="${window.location.href.replace("create-event/", "edit-event/" + itemID + "?k=" + adminKey)}" class="btn ${darkLightClass} m-2">
-                            <i class="fa-regular fa-id-card"></i> ${gettext("Administration page")}
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
+    const eventTitle = document.querySelector("#eventTitle").value.trim();
+    const participationLink = new URL("/participate/" + data.item_id, window.location.origin).href;
+    const adminLink = new URL("/edit-event/" + data.item_id + "?k=" + data.admin_key, window.location.origin).href;
 
     // Save data in history
-    const eventData = {
-        item_id: itemID,
+    addToHistory({
+        item_id: data.item_id,
         title: eventTitle,
-        participation_link: window.location.href.replace("create-event/", "participate/" + itemID),
-        admin_link: window.location.href.replace("create-event/", "edit-event/" + itemID + "?k=" + adminKey)
-    };
-    addToHistory(eventData);
-
-    notify(gettext("Data saved to history"));
+        participation_link: participationLink,
+        admin_link: adminLink
+    });
 
     // Removing unsaved event from localStorage
     localStorage.removeItem("unsavedEvent");
 
-    section.innerHTML = newHTMLContent;
+    // Removing old alerts (if present)
+    document.querySelectorAll(".alert-dismissible").forEach((alert) => alert.remove());
+
+    // Links (the admin key is hidden on screen, but copied in full)
+    const shortLink = (link) => link.replace(/^https?:\/\//, "");
+    document.querySelector("#createdEventTitle").textContent = eventTitle;
+    document.querySelector("#participantLinkText").textContent = shortLink(participationLink);
+    document.querySelector("#adminLinkText").textContent = shortLink(adminLink).split("?k=")[0] + "?k=••••••••";
+    document.querySelector("#openEventLink").href = participationLink;
+
+    setupShareButton(participationLink, eventTitle);
+    document.querySelector("#btnCopyParticipantLink").addEventListener('click', (e) => {
+        copyLink(participationLink, e.currentTarget);
+    });
+    document.querySelector("#btnCopyAdminLink").addEventListener('click', (e) => {
+        copyLink(adminLink, e.currentTarget);
+    });
+    document.querySelector("#btnShowQR").addEventListener('click', () => {
+        showQRCode(participationLink);
+    });
+
+    // Replacing the wizard with the "Event created" page
+    const titleSection = document.querySelector(".title-section");
+    if (titleSection) {
+        titleSection.classList.add("d-none");
+    }
+    document.querySelector("#wizard").classList.add("d-none");
+    const createdPage = document.querySelector("#eventCreated");
+    createdPage.classList.remove("d-none");
+    window.scrollTo({ top: 0 });
+    createdPage.querySelector(".created-title").focus({ preventScroll: true });
+}
+
+
+function setupShareButton(link, eventTitle) {
+    const btnShare = document.querySelector("#btnShareLink");
+    const text = gettext("You've been invited to an event on Schedama: ") + eventTitle;
+
+    if (navigator.share) {
+        // Native share sheet (phones and most recent browsers)
+        btnShare.addEventListener('click', async () => {
+            try {
+                await navigator.share({ title: eventTitle, text: text, url: link });
+            } catch (err) {
+                // The user closed the share sheet: nothing to do
+            }
+        });
+        return;
+    }
+
+    // Browsers without native sharing: menu with the most used apps
+    document.querySelector("#shareWhatsapp").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text + "\n" + link);
+    document.querySelector("#shareTelegram").href = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
+    document.querySelector("#shareEmail").href = "mailto:?subject=" + encodeURIComponent(eventTitle) + "&body=" + encodeURIComponent(text + "\n" + link);
+    btnShare.setAttribute("data-bs-toggle", "dropdown");
+    bootstrap.Dropdown.getOrCreateInstance(btnShare);
+}
+
+
+async function copyLink(link, btn) {
+    let copied = false;
+    try {
+        await navigator.clipboard.writeText(link);
+        copied = true;
+    } catch (err) {
+        // Fallback for browsers without the Clipboard API
+        const textArea = document.createElement("textarea");
+        textArea.value = link;
+        textArea.setAttribute("readonly", "");
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+            copied = document.execCommand("copy");
+        } catch (e) {
+            copied = false;
+        }
+        textArea.remove();
+    }
+
+    if (!copied) {
+        showPageMsg("alert-danger", gettext("An error has occurred. Please try again later."));
+        return false;
+    }
+
+    // Temporary feedback on the button
+    const label = btn.querySelector(".copy-label");
+    const icon = btn.querySelector("i");
+    if (!btn.dataset.label) {
+        btn.dataset.label = label.textContent;
+    }
+    label.textContent = gettext("Copied!");
+    icon.className = "fa-solid fa-check";
+    btn.classList.add("copied");
+    clearTimeout(btn.copyTimer);
+    btn.copyTimer = setTimeout(() => {
+        label.textContent = btn.dataset.label;
+        icon.className = "fa-regular fa-copy";
+        btn.classList.remove("copied");
+    }, 2000);
+    return true;
+}
+
+
+const QR_LIBRARY_URL = "https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js";
+
+function loadScript(src) {
+    // Loads a script only when it is needed
+    return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => {
+            script.remove();
+            reject();
+        };
+        document.head.appendChild(script);
+    });
+}
+
+
+async function showQRCode(link) {
+    bootstrap.Modal.getOrCreateInstance(document.querySelector("#modalQR")).show();
+
+    const qrDiv = document.querySelector("#qrDiv");
+    if (qrDiv.querySelector("canvas, svg")) {
+        return true;
+    }
+    qrDiv.innerHTML = '<div class="spinner-border text-light" aria-hidden="true"></div>';
+    try {
+        if (typeof QRCodeStyling === "undefined") {
+            await loadScript(QR_LIBRARY_URL);
+        }
+        qrDiv.innerHTML = "";
+        generateQR(link);
+    } catch (err) {
+        qrDiv.textContent = gettext("An error has occurred. Please try again later.");
+        return false;
+    }
+    return true;
 }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 12:18+0100\n"
+"POT-Creation-Date: 2026-11-28 14:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,8 +18,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\staticfiles\events\edit_event.js:213 .\staticfiles\events\new_event.js:520
-#: .\staticfiles\events\view_event.js:327
+#: .\staticfiles\events\edit_event.js:213 .\staticfiles\events\new_event.js:596
+#: .\staticfiles\events\view_event.js:306
 msgid "d"
 msgstr ""
 
@@ -27,23 +27,25 @@ msgstr ""
 msgid "Participant removed"
 msgstr ""
 
-#: .\staticfiles\events\edit_event.js:285 .\staticfiles\events\new_event.js:474
+#: .\staticfiles\events\edit_event.js:285
 msgid "Event Date"
 msgstr "Data Evento"
 
-#: .\staticfiles\events\edit_event.js:315 .\staticfiles\events\new_event.js:508
+#: .\staticfiles\events\edit_event.js:315
 msgid "Date added"
 msgstr "Data aggiunta"
 
-#: .\staticfiles\events\edit_event.js:538 .\staticfiles\events\new_event.js:819
+#: .\staticfiles\events\edit_event.js:538 .\staticfiles\events\new_event.js:848
 msgid "Please, check input fields."
 msgstr "Per favore, controlla i campi di input."
 
 #: .\staticfiles\events\edit_event.js:568
 #: .\staticfiles\events\edit_event.js:618
-#: .\staticfiles\events\edit_event.js:670 .\staticfiles\events\new_event.js:862
-#: .\staticfiles\events\view_event.js:599
-#: .\staticfiles\events\view_event.js:716
+#: .\staticfiles\events\edit_event.js:670 .\staticfiles\events\new_event.js:890
+#: .\staticfiles\events\new_event.js:1002
+#: .\staticfiles\events\new_event.js:1057
+#: .\staticfiles\events\view_event.js:465
+#: .\staticfiles\events\view_event.js:582
 msgid "An error has occurred. Please try again later."
 msgstr "Si è verificato un errore. Per favore riprova più tardi."
 
@@ -64,141 +66,222 @@ msgstr "Niente da vedere qui..."
 msgid "Author:"
 msgstr "Autore:"
 
-#: .\staticfiles\events\new_event.js:365 .\staticfiles\events\new_event.js:366
-#: .\staticfiles\events\new_event.js:367
-msgid "Administrator only"
-msgstr "Solo l'amministratore"
+#: .\staticfiles\events\new_event.js:278
+msgid "Summary"
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:375 .\staticfiles\events\new_event.js:381
-#: .\staticfiles\events\new_event.js:387
+#: .\staticfiles\events\new_event.js:282
+#, javascript-format
+msgid "Step %s of %s"
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:304
 msgid "Anyone"
 msgstr "Chiunque"
 
-#: .\staticfiles\events\new_event.js:450 .\staticfiles\events\new_event.js:680
-msgid "You have to choose at least one date."
-msgstr "Devi scegliere almeno una data."
+#: .\staticfiles\events\new_event.js:304
+msgid "Administrator only"
+msgstr "Solo l'amministratore"
 
-#: .\staticfiles\events\new_event.js:563
-msgid "Participant"
-msgstr "Partecipante"
+#: .\staticfiles\events\new_event.js:391
+msgid "This date has already been added."
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:598
-msgid "Participant added"
-msgstr "Aggiunto partecipante"
+#: .\staticfiles\events\new_event.js:395
+#, javascript-format
+msgid "You can add up to %s dates."
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:608
-msgid "Choose a nickname."
-msgstr "Scegli un nickname."
+#: .\staticfiles\events\new_event.js:467
+#, javascript-format
+msgid "Remove %s"
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:619
-msgid "Insert a title for your event."
-msgstr "Inserisci un titolo per il tuo evento."
+#: .\staticfiles\events\new_event.js:504
+#, javascript-format
+msgid "Days must be between 0 and %s."
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:632 .\staticfiles\events\new_event.js:650
-msgid "Please enter a location."
-msgstr "Per favore inserisci una location."
+#: .\staticfiles\events\new_event.js:505
+#, javascript-format
+msgid "Hours must be between 0 and %s."
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:665
-msgid "Please enter a parking location."
-msgstr "Per favore inserisci un luogo per il parcheggio."
+#: .\staticfiles\events\new_event.js:506
+#, javascript-format
+msgid "Minutes must be between 0 and %s."
+msgstr ""
 
-#: .\staticfiles\events\new_event.js:698
+#: .\staticfiles\events\new_event.js:582
+msgid "The duration must be longer than zero."
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:659
 msgid "You need to enter a password if you want to make the event private."
 msgstr ""
 
-#: .\staticfiles\events\new_event.js:711
+#: .\staticfiles\events\new_event.js:663
+#, javascript-format
+msgid "The password must be at least %s characters long."
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:668
 msgid "Passwords don't match."
 msgstr ""
 
-#: .\staticfiles\events\new_event.js:887
-msgid "Event created"
-msgstr "Evento creato"
+#: .\staticfiles\events\new_event.js:680
+msgid "Insert a title for your event."
+msgstr "Inserisci un titolo per il tuo evento."
 
-#: .\staticfiles\events\new_event.js:888
-msgid "Your event has been successfully created"
-msgstr "Il tuo evento è stato creato con successo"
+#: .\staticfiles\events\new_event.js:684
+msgid "You have to choose at least one date."
+msgstr "Devi scegliere almeno una data."
 
-#: .\staticfiles\events\new_event.js:904
-msgid "The following links have been automatically saved to the history page"
+#: .\staticfiles\events\new_event.js:693
+msgid "Choose a nickname."
+msgstr "Scegli un nickname."
+
+#: .\staticfiles\events\new_event.js:739 .\staticfiles\events\new_event.js:740
+msgid "Edit"
 msgstr ""
-"I seguenti link sono stati salvati automaticamente nella pagina di cronologia"
 
-#: .\staticfiles\events\new_event.js:911
-msgid "Participant URL"
-msgstr "URL Partecipante"
-
-#: .\staticfiles\events\new_event.js:914 .\staticfiles\events\new_event.js:933
-msgid "View URL"
-msgstr "Vedi URL"
-
-#: .\staticfiles\events\new_event.js:922
-msgid "Participant page"
-msgstr "Pagina partecipante"
-
-#: .\staticfiles\events\new_event.js:930
-msgid "Administration URL"
-msgstr "URL Amministrazione"
-
-#: .\staticfiles\events\new_event.js:940
-msgid ""
-"IMPORTANT: make sure to keep this link, it's the only way you'll be able to "
-"administrate your event."
+#: .\staticfiles\events\new_event.js:772
+msgid "Missing title"
 msgstr ""
-"IMPORTANTE: assicurati di conservare questo link, è l'unico modo in cui "
-"sarai in grado di amministrare il tuo evento."
 
-#: .\staticfiles\events\new_event.js:948
-msgid "Administration page"
-msgstr "Pagina amministrazione"
+#: .\staticfiles\events\new_event.js:773
+#, fuzzy
+#| msgid "No Indications"
+msgid "No description"
+msgstr "Nessuna indicazione"
 
-#: .\staticfiles\events\new_event.js:965
-msgid "Data saved to history"
-msgstr "Dati salvati in cronologia"
+#: .\staticfiles\events\new_event.js:782
+msgid "No date selected"
+msgstr ""
 
-#: .\staticfiles\events\utilities.js:71
-msgid "Lights off"
-msgstr "Spegni la luce"
+#: .\staticfiles\events\new_event.js:783
+msgid "Duration"
+msgstr ""
 
-#: .\staticfiles\events\utilities.js:119
-msgid "Lights on"
-msgstr "Accendi la luce"
+#: .\staticfiles\events\new_event.js:789
+#, fuzzy
+#| msgid "No Indications"
+msgid "No location"
+msgstr "Nessuna indicazione"
 
-#: .\staticfiles\events\utilities.js:149
-msgid "Loading, please wait."
-msgstr "Caricamento, attendi per favore."
+#: .\staticfiles\events\new_event.js:791
+msgid "Parking"
+msgstr ""
 
-#: .\staticfiles\events\utilities.js:271
+#: .\staticfiles\events\new_event.js:801
+msgid "Organizer"
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:802
+msgid "Theme"
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:803
+#, fuzzy
+#| msgid "Participant"
+msgid "Participants"
+msgstr "Partecipante"
+
+#: .\staticfiles\events\new_event.js:804
+msgid "Private event, protected by password"
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:804
+msgid "Public event: anyone with the link can participate"
+msgstr ""
+
+#: .\staticfiles\events\new_event.js:956 .\staticfiles\events\utilities.js:243
 msgid "You've been invited to an event on Schedama: "
 msgstr "Sei stato invitato a un evento su Schedama: "
 
-#: .\staticfiles\events\utilities.js:316
+#: .\staticfiles\events\new_event.js:1012
+msgid "Copied!"
+msgstr ""
+
+#: .\staticfiles\events\utilities.js:57
+msgid "Lights off"
+msgstr "Spegni la luce"
+
+#: .\staticfiles\events\utilities.js:91
+msgid "Lights on"
+msgstr "Accendi la luce"
+
+#: .\staticfiles\events\utilities.js:121
+msgid "Loading, please wait."
+msgstr "Caricamento, attendi per favore."
+
+#: .\staticfiles\events\utilities.js:288
 msgid "Copy url"
 msgstr "Copia url"
 
-#: .\staticfiles\events\view_event.js:300
+#: .\staticfiles\events\view_event.js:279
 msgid "Ended"
 msgstr "Terminato"
 
-#: .\staticfiles\events\view_event.js:310
+#: .\staticfiles\events\view_event.js:289
 msgid "In progress"
 msgstr "In corso"
 
-#: .\staticfiles\events\view_event.js:369
-msgid "Confirmed"
-msgstr "Confermati"
-
-#: .\staticfiles\events\view_event.js:369
-msgid "Not confirmed"
-msgstr "Non confermati"
-
-#: .\staticfiles\events\view_event.js:454
-msgid "No Indications"
-msgstr "Nessuna indicazione"
-
-#: .\staticfiles\events\view_event.js:471
-msgid "Preferences"
-msgstr "Preferenze"
-
-#: .\staticfiles\events\view_event.js:777
+#: .\staticfiles\events\view_event.js:643
 msgid "You reacted with"
 msgstr "Hai reagito con"
+
+#~ msgid "Participant added"
+#~ msgstr "Aggiunto partecipante"
+
+#~ msgid "Please enter a location."
+#~ msgstr "Per favore inserisci una location."
+
+#~ msgid "Please enter a parking location."
+#~ msgstr "Per favore inserisci un luogo per il parcheggio."
+
+#~ msgid "Event created"
+#~ msgstr "Evento creato"
+
+#~ msgid "Your event has been successfully created"
+#~ msgstr "Il tuo evento è stato creato con successo"
+
+#~ msgid ""
+#~ "The following links have been automatically saved to the history page"
+#~ msgstr ""
+#~ "I seguenti link sono stati salvati automaticamente nella pagina di "
+#~ "cronologia"
+
+#~ msgid "Participant URL"
+#~ msgstr "URL Partecipante"
+
+#~ msgid "View URL"
+#~ msgstr "Vedi URL"
+
+#~ msgid "Participant page"
+#~ msgstr "Pagina partecipante"
+
+#~ msgid "Administration URL"
+#~ msgstr "URL Amministrazione"
+
+#~ msgid ""
+#~ "IMPORTANT: make sure to keep this link, it's the only way you'll be able "
+#~ "to administrate your event."
+#~ msgstr ""
+#~ "IMPORTANTE: assicurati di conservare questo link, è l'unico modo in cui "
+#~ "sarai in grado di amministrare il tuo evento."
+
+#~ msgid "Administration page"
+#~ msgstr "Pagina amministrazione"
+
+#~ msgid "Data saved to history"
+#~ msgstr "Dati salvati in cronologia"
+
+#~ msgid "Confirmed"
+#~ msgstr "Confermati"
+
+#~ msgid "Not confirmed"
+#~ msgstr "Non confermati"
+
+#~ msgid "Preferences"
+#~ msgstr "Preferenze"

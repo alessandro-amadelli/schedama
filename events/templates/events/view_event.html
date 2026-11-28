@@ -8,7 +8,7 @@
     {% if event.theme_image_url %}
         <meta property="og:image" content="{{ event.theme_image_url }}">
     {% else %}
-        <meta property="og:image" content="{% static 'events/schedama_logo_dark.png' %}">
+        <meta property="og:image" content="{% static 'events/schedama_logo.png' %}">
     {% endif %}
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:type" content="website">

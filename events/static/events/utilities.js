@@ -46,20 +46,6 @@ function setMode(currentMode) {
         // Applying class to body
         body.classList.remove("dark-mode");
 
-        // Navbar logo
-        document.querySelector("#navLogoDark").classList.add("visually-hidden");
-        document.querySelector("#navLogo").classList.remove("visually-hidden");
-
-        // Page logo
-        const logo = document.querySelector("#schedamaLogo");
-        const logoDark = document.querySelector("#schedamaLogoDark");
-        if (logo) {
-            logo.classList.remove("visually-hidden");
-        }
-        if (logoDark) {
-            logoDark.classList.add("visually-hidden");
-        }
-
         // Changing meta tag color-scheme
         document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
         document.querySelector('meta[name="theme-color"]').setAttribute('content', "#118ab2");
@@ -92,20 +78,6 @@ function setMode(currentMode) {
 
         // Applying class to body
         body.classList.add("dark-mode");
-
-        // Navbar logo
-        document.querySelector("#navLogoDark").classList.remove("visually-hidden");
-        document.querySelector("#navLogo").classList.add("visually-hidden");
-
-        // Page logo
-        const logo = document.querySelector("#schedamaLogo");
-        const logoDark = document.querySelector("#schedamaLogoDark");
-        if (logo) {
-            logo.classList.add("visually-hidden");
-        }
-        if (logoDark) {
-            logoDark.classList.remove("visually-hidden");
-        }
 
         // Changing meta tag color-scheme
         document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark');

@@ -11,7 +11,6 @@ const cacheAssets = [
 	'{% static "events/utilities.js" %}',
 	'{% static "events/view_event.js" %}',
 	'{% static "events/schedama_logo.png" %}',
-	'{% static "events/schedama_logo_dark.png" %}',
 	'{% static "events/qrcode_logo.png" %}',
 	'{% static "events/fonts/Poppins-Regular.woff2" %}',
 	"{% url 'index' %}",
