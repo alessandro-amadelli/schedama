@@ -333,32 +333,45 @@ function prepareModalAddPart() {
         date.remove();
     });
 
-    // Adding date switch for each available date to modal
+    // Adding a selectable row for each available date to modal
+    const lang = modalAddPart.dataset.lang || undefined;
     document.querySelectorAll("input[name=eventDate]").forEach((date, indx) => {
         const newDiv = document.createElement("div");
-        //newDiv.classList.add("form-check","form-switch", "modal-date");
-        newDiv.classList.add("modal-date", "col-12", "col-md-6", "mb-2");
+        newDiv.classList.add("modal-date");
 
         const newDateSwitch= document.createElement("input");
         const newInpID = "checkDateParticipant" + indx;
         newDateSwitch.setAttribute("id", newInpID);
         newDateSwitch.setAttribute("type", "checkbox");
-        //newDateSwitch.setAttribute("role", "switch");
         newDateSwitch.setAttribute("value", date.value);
         newDateSwitch.setAttribute("name", "switchAddParticipant");
         newDateSwitch.setAttribute("checked", "true");
-        //newDateSwitch.classList.add("form-check-input");
         newDateSwitch.classList.add("btn-check");
 
+        const [dayText, timeText] = formatDateChoice(date.value, lang);
         const newLabel = document.createElement("label");
         newLabel.setAttribute("for", newInpID);
-        newLabel.classList.add("btn", "btn-outline-info", "w-100", "check-label");
-        newLabel.innerText = formatDateString(date.value);
+        newLabel.classList.add("date-choice");
+
+        const labelText = document.createElement("span");
+        labelText.classList.add("date-choice-text");
+        labelText.textContent = dayText + " ";
+        const labelTime = document.createElement("span");
+        labelTime.classList.add("date-choice-time");
+        labelTime.textContent = "· " + timeText;
+        labelText.appendChild(labelTime);
+
+        const labelMark = document.createElement("span");
+        labelMark.classList.add("date-choice-mark");
+        labelMark.setAttribute("aria-hidden", "true");
+        labelMark.innerHTML = '<i class="fa-solid fa-check"></i>';
 
         // Append new elements
+        newLabel.appendChild(labelText);
+        newLabel.appendChild(labelMark);
         newDiv.appendChild(newDateSwitch);
         newDiv.appendChild(newLabel);
-        modalAddPart.querySelector(".modal-body").appendChild(newDiv);
+        modalAddPart.querySelector("#addPartDates").appendChild(newDiv);
     });
 }
 
@@ -692,16 +705,13 @@ function updateHistory() {
     addToHistory(eventData);
 }
 
-function formatDateString(dateStr) {
-    // Takes an ISO date string and returns a formatted date string
+function formatDateChoice(dateStr, lang) {
+    // Returns the day ("sat 12 dec") and the time ("20:00") of an ISO date string
     const date = new Date(dateStr);
-    const options = {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    };
-    const formattedDate = date.toLocaleString('it-IT', options);
-    return formattedDate.replace(",", "");
+    if (isNaN(date)) {
+        return [dateStr, ""];
+    }
+    const day = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" }).format(date);
+    const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(date);
+    return [day, time];
 }

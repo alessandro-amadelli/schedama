@@ -331,18 +331,18 @@
     </div>
 
     <!-- Modal to see participant list -->
-    <div class="modal modal-xl fade" id="modalList" tabindex="-1">
-        <div class="modal-dialog rounded">
+    <div class="modal modal-xl fade" id="modalList" tabindex="-1" aria-labelledby="modalListTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">
-                        <i class="fa-solid fa-user-group"></i>
-                         {% translate "Participant list" %}
+                    <h4 class="modal-title" id="modalListTitle">
+                        <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                        {% translate "Participant list" %}
                     </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body">
-                    <button type="button" class="btn btn-light btn-lg mb-2" data-bs-target="#modalDateView" data-bs-toggle="modal">
+                    <button type="button" class="btn btn-wizard-secondary mb-3" data-bs-target="#modalDateView" data-bs-toggle="modal">
                         <i class="fa-solid fa-calendar-week"></i>
                         {% translate "View by date" %}
                     </button>
@@ -386,14 +386,14 @@
                 </div>
                 <div class="modal-footer">
                     {% if event.settings.edit_participant or event.settings.remove_participant %}
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="btnCancelSaveParticipants">
-                            <i class="fa-solid fa-circle-xmark"></i> {% translate "Cancel" %}
+                        <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal" id="btnCancelSaveParticipants">
+                            {% translate "Cancel" %}
                         </button>
-                        <button type="button" class="btn btn-primary" id="btnSaveParticipants" disabled>
-                            <i class="fa-solid fa-floppy-disk"></i> {% translate "Save" %}
+                        <button type="button" class="btn btn-wizard-primary" id="btnSaveParticipants" disabled>
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {% translate "Save" %}
                         </button>
                     {% else %}
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate "Close" %}</button>
+                        <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal">{% translate "Close" %}</button>
                     {% endif %}
                 </div>
             </div>
@@ -401,27 +401,29 @@
     </div>
 
     <!-- Modal with QR Code -->
-    <div class="modal fade" id="modalQR" tabindex="-1">
-        <div class="modal-dialog rounded">
+    <div class="modal fade" id="modalQR" tabindex="-1" aria-label="{% translate 'QR code' %}">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-                <div class="modal-body d-flex justify-content-center">
+                <div class="modal-body qr-modal-body">
                     <div id="qrDiv"></div>
+                    <p class="mb-0">{% translate "Scan it to open the participant page." %}</p>
+                    <button type="button" class="btn btn-wizard-secondary w-100" data-bs-dismiss="modal">{% translate "Close" %}</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Modal with participants grouped by date -->
-    <div class="modal modal-xl fade" id="modalDateView" tabindex="-1">
-        <div class="modal-dialog rounded">
+    <div class="modal modal-xl fade" id="modalDateView" tabindex="-1" aria-labelledby="modalDateViewTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title"><i class="fa-solid fa-calendar-week"></i> {% translate "Date view" %}</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h4 class="modal-title" id="modalDateViewTitle"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i> {% translate "Date view" %}</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body">
-                    <p>{% translate "Select a date to view confirmed participants" %}</p>
-                    <div class="form-floating mb-2">
+                    <label class="form-label" for="dateViewSelect">{% translate "Select a date to view confirmed participants" %}</label>
+                    <div class="mb-2">
                         <select class="form-select" id="dateViewSelect">
                             <option selected>{% translate "-" %}</option>
                             {% for date in event.dates_formatted %}
@@ -437,11 +439,11 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-target="#modalList" data-bs-toggle="modal">
-                        <i class="fa-solid fa-rectangle-list"></i> {% translate "Back to list" %}
+                    <button type="button" class="btn btn-wizard-secondary" data-bs-target="#modalList" data-bs-toggle="modal">
+                        <i class="fa-solid fa-rectangle-list" aria-hidden="true"></i> {% translate "Back to list" %}
                     </button>
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
-                        <i class="fa-solid fa-circle-xmark"></i> {% translate "Close" %}
+                    <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal">
+                        {% translate "Close" %}
                     </button>
                 </div>
             </div>
@@ -450,34 +452,35 @@
 
     {% if event.settings.add_participant %}
         <!-- Modal to add a new participant -->
-        <div class="modal fade" id="modalParticipate" tabindex="-1">
-            <div class="modal-dialog rounded">
+        <div class="modal fade" id="modalParticipate" tabindex="-1" aria-labelledby="modalParticipateTitle">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title"><i class="fa-solid fa-user-plus"></i> {% translate "Join event" %}</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <h4 class="modal-title" id="modalParticipateTitle"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% translate "Join event" %}</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                     </div>
-                    <div class="modal-body">
-                        <div class="form-floating mb-3">
+                    <div class="modal-body modal-stack">
+                        <div>
+                            <label class="form-label" for="newPartName">{% translate "Name" %}</label>
                             <input type="text" class="form-control" id="newPartName" maxlength="30" autocomplete="off" required>
-                            <label for="newPartName">{% translate "Name" %}</label>
                         </div>
-                        <h4>{% translate "Preferences" %}</h4>
-                        <div class="row">
+                        <div class="date-choices" role="group" aria-labelledby="participatePrefsLabel">
+                            <span class="form-label" id="participatePrefsLabel">{% translate "Preferences" %}</span>
                             {% for date in event.dates_formatted %}
-                                <div class="col-12 col-md-6 mb-2">
-                                    <input type="checkbox" class="btn-check" value="{{ date|date:'c'|slice:'-3' }}" name="switchAddParticipant" id="check{{ forloop.counter0 }}" checked>
-                                    <label class="btn btn-outline-info w-100 check-label" for="check{{ forloop.counter0 }}">{{ date|date:"D d/m/Y"}} h.{{ date|date:"H:i"}}</label>
-                                </div>
+                                <input type="checkbox" class="btn-check" value="{{ date|date:'c'|slice:'-3' }}" name="switchAddParticipant" id="check{{ forloop.counter0 }}" checked>
+                                <label class="date-choice" for="check{{ forloop.counter0 }}">
+                                    <span class="date-choice-text">{{ date|date:"D j b" }} <span class="date-choice-time">· {{ date|date:"H:i" }}</span></span>
+                                    <span class="date-choice-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                                </label>
                             {% endfor %}
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" id="btnCancelParticipate" data-bs-dismiss="modal">
-                            <i class="fa-solid fa-circle-xmark"></i> {% translate "Cancel" %}
+                        <button type="button" class="btn btn-wizard-secondary" id="btnCancelParticipate" data-bs-dismiss="modal">
+                            {% translate "Cancel" %}
                         </button>
-                        <button type="button" class="btn btn-light" id="btnConfirmParticipate">
-                            <i class="fa-solid fa-user-plus"></i> {% translate "Join" %}
+                        <button type="button" class="btn btn-wizard-primary" id="btnConfirmParticipate">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% translate "Join" %}
                         </button>
                     </div>
                 </div>

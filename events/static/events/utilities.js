@@ -48,7 +48,6 @@ function setMode(currentMode) {
 
         // Changing meta tag color-scheme
         document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', "#118ab2");
 
         // Navbar class change
         navbar.classList.remove("navbar-dark");
@@ -81,7 +80,6 @@ function setMode(currentMode) {
 
         // Changing meta tag color-scheme
         document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark');
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', "#073b4c");
 
         // Navbar class change
         navbar.classList.add("navbar-dark");

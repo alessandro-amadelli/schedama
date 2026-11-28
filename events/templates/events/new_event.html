@@ -415,30 +415,27 @@
                 <div class="modal-body qr-modal-body">
                     <div id="qrDiv"></div>
                     <p class="mb-0">{% translate "Scan it to open the participant page." %}</p>
-                    <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal">{% translate "Close" %}</button>
+                    <button type="button" class="btn btn-wizard-secondary w-100" data-bs-dismiss="modal">{% translate "Close" %}</button>
                 </div>
             </div>
         </div>
     </div>
 
       <!-- Modal to restore previous event data -->
-      <div class="modal fade" id="modalRestoreData" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog rounded">
+      <div class="modal fade" id="modalRestoreData" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="modalRestoreTitle">
+        <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
-            <div class="modal-header">
-              <h4 class="modal-title">{% translate "Restore unsaved data" %}</h4>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-body modal-hero">
+              <span class="modal-hero-icon" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></span>
+              <h4 class="modal-title" id="modalRestoreTitle">{% translate "Restore unsaved data" %}</h4>
+              <p>{% translate "It seems you have worked on a new event without saving." %} {% translate "Do you wish to reload previous data?" %}</p>
             </div>
-            <div class="modal-body">
-              <p>{% translate "It seems you have worked on a new event without saving." %} <br>
-              {% translate "Do you wish to reload previous data?" %}</p>
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="btnClearData">
-                <i class="fa-solid fa-trash-can"></i> {% translate "Nah, don't care" %}
+            <div class="modal-footer modal-footer-stacked">
+              <button type="button" class="btn btn-wizard-primary" data-bs-dismiss="modal" id="btnRestoreData">
+                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {% translate "Restore data" %}
               </button>
-              <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="btnRestoreData">
-                <i class="fa-solid fa-rotate-left fa-spin fa-spin-reverse"></i>&nbsp;{% translate "Restore data" %}
+              <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal" id="btnClearData">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> {% translate "Nah, don't care" %}
               </button>
             </div>
           </div>

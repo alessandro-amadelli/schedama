@@ -1,6 +1,7 @@
 {% extends 'events/layout.html' %}
 {% load static %}
 {% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 
 {% block extra_head %}
     <meta name="robots" content="noindex, nofollow">
@@ -357,84 +358,104 @@
     </div>
 
     <!-- Modal to configure event settings -->
-    <div class="modal fade" id="modalEventSettings" tabindex="-1">
-        <div class="modal-dialog rounded">
+    <div class="modal fade" id="modalEventSettings" tabindex="-1" aria-labelledby="modalSettingsTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title"><i class="fa-solid fa-wrench"></i> {% translate "Event settings" %}</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h4 class="modal-title" id="modalSettingsTitle"><i class="fa-solid fa-wrench" aria-hidden="true"></i> {% translate "Event settings" %}</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body">
-                    <form>
-                        <h5><i class="fa-solid fa-users"></i> {% translate "Choose what participants are allowed to do" %}</h5>
-                        <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" id="switchAddParticipant"
-                                   {% if event.settings.add_participant %} checked {% endif %} {% if event.is_cancelled %} disabled="disabled" {% endif %}>
-                            <label class="form-check-label" for="switchAddParticipant">{% translate "Add participants" %}</label>
-                        </div>
-                        <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" id="switchEditParticipant"
-                                   {% if event.settings.edit_participant %}checked{% endif %} {% if event.is_cancelled %} disabled="disabled" {% endif %}>
-                            <label class="form-check-label" for="switchEditParticipant">{% translate "Edit participants" %}</label>
-                        </div>
-                        <div class="mb-5 fs-4">
-                            <input class="form-check-input" type="checkbox" id="switchRemoveParticipant"{% if event.settings.remove_participant %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
-                            <label class="form-check-label" for="switchRemoveParticipant">{% translate "Remove participants" %}</label>
-                        </div>
-                        <h5><i class="fa-solid fa-shield"></i> {% translate "Security" %}</h5>
-                        <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="switchPrivateEvent"
-                                   {% if event.private_event %}checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
-                            <label class="form-check-label" for="switchPrivateEvent">{% translate "Private event" %}</label>
-                        </div>
-                        <div class="mb-3 password-div">
-                            <p class="text-warning">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                {% translate "If you set or change the event password, everyone will need to enter this password to access the event." %}
+                    <form class="modal-stack">
+                        <section class="modal-section">
+                            <h5 class="modal-section-title"><i class="fa-solid fa-users" aria-hidden="true"></i> {% translate "Choose what participants are allowed to do" %}</h5>
+                            <label class="wizard-switch" for="switchAddParticipant">
+                                <span class="wizard-switch-text"><span class="wizard-switch-label">{% translate "Add participants" %}</span></span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" role="switch" id="switchAddParticipant"{% if event.settings.add_participant %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
+                            <label class="wizard-switch" for="switchEditParticipant">
+                                <span class="wizard-switch-text"><span class="wizard-switch-label">{% translate "Edit participants" %}</span></span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" role="switch" id="switchEditParticipant"{% if event.settings.edit_participant %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
+                            <label class="wizard-switch" for="switchRemoveParticipant">
+                                <span class="wizard-switch-text"><span class="wizard-switch-label">{% translate "Remove participants" %}</span></span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" role="switch" id="switchRemoveParticipant"{% if event.settings.remove_participant %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
+                        </section>
+                        <section class="modal-section">
+                            <h5 class="modal-section-title"><i class="fa-solid fa-shield" aria-hidden="true"></i> {% translate "Security" %}</h5>
+                            <label class="wizard-switch" for="switchPrivateEvent">
+                                <span class="wizard-switch-text"><span class="wizard-switch-label">{% translate "Private event" %}</span></span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" role="switch" id="switchPrivateEvent"{% if event.private_event %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
+                            <div class="password-div">
+                                <p class="modal-note">
+                                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <span>{% translate "If you set or change the event password, everyone will need to enter this password to access the event." %}</span>
+                                </p>
+                                <label class="form-label mt-3" for="password_1">{% translate "Password" %}</label>
+                                <input type="password" class="form-control" id="password_1" maxlength="100">
+                            </div>
+                            <div class="password-div">
+                                <label class="form-label" for="password_2">{% translate "Repeat password" %}</label>
+                                <input type="password" class="form-control" id="password_2" maxlength="100">
+                            </div>
+                        </section>
+                        <section class="modal-section">
+                            <h5 class="modal-section-title"><i class="fa-solid fa-person-digging" aria-hidden="true"></i> {% translate "Maintenance mode" %}</h5>
+                            <p class="modal-note modal-note-info">
+                                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                                <span>{% translate "You can activate maintenance mode to temporarily hide your event." %}</span>
                             </p>
-                            <label for="password_1">{% translate "Password" %}</label>
-                            <input type="password" class="form-control" id="password_1" maxlength="100">
-                        </div>
-                        <div class="mb-5 password-div">
-                             <label for="password_2">{% translate "Repeat password" %}</label>
-                            <input type="password" class="form-control" id="password_2" maxlength="100">
-                        </div>
-                        <h5 class="mt-5"><i class="fa-solid fa-person-digging"></i>&nbsp;{% translate "Maintenance mode" %}</h5>
-                        <p class="text-info">
-                            <i class="fa-solid fa-circle-info"></i>
-                            {% translate "You can activate maintenance mode to temporarily hide your event." %}
-                        </p>
-                        <div class="mb-3 fs-4">
-                            <input class="form-check-input" type="checkbox" role="switch" id="switchMaintenanceMode"
-                                   {% if event.settings.maintenance_mode %}checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
-                            <label class="form-check-label" for="switchMaintenanceMode">{% translate "Maintenance mode" %}</label>
-                        </div>
+                            <label class="wizard-switch" for="switchMaintenanceMode">
+                                <span class="wizard-switch-text"><span class="wizard-switch-label">{% translate "Maintenance mode" %}</span></span>
+                                <span class="wizard-switch-control">
+                                    <input type="checkbox" role="switch" id="switchMaintenanceMode"{% if event.settings.maintenance_mode %} checked{% endif %}{% if event.is_cancelled %} disabled="disabled"{% endif %}>
+                                    <span class="switch-track"></span>
+                                </span>
+                            </label>
+                        </section>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" id="btnSettingsOk" data-bs-dismiss="modal">Ok</button>
+                    <button type="button" class="btn btn-wizard-primary" id="btnSettingsOk" data-bs-dismiss="modal">Ok</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Modal to add a new participant -->
-    <div class="modal fade" id="modalAddParticipant" tabindex="-1">
-        <div class="modal-dialog rounded">
+    <div class="modal fade" id="modalAddParticipant" tabindex="-1" aria-labelledby="modalAddPartTitle" data-lang="{{ LANGUAGE_CODE }}">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title"><i class="fa-solid fa-user-plus"></i> {% translate "Add participant" %}</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h4 class="modal-title" id="modalAddPartTitle"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% translate "Add participant" %}</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
-                <div class="modal-body">
-                    <div class="form-floating mb-3">
+                <div class="modal-body modal-stack">
+                    <div>
+                        <label class="form-label" for="newPartName">{% translate "Particpant name" %}</label>
                         <input type="text" class="form-control" id="newPartName" maxlength="30" required>
-                        <label for="newPartName">{% translate "Particpant name" %}</label>
+                    </div>
+                    <div class="date-choices" id="addPartDates" role="group" aria-labelledby="addPartPrefsLabel">
+                        <span class="form-label" id="addPartPrefsLabel">{% translate "Preferences" %}</span>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
-                    <button type="button" class="btn btn-light" id="btnConfirmAdd">{% translate "Confirm" %}</button>
+                    <button type="button" class="btn btn-wizard-secondary" data-bs-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="button" class="btn btn-wizard-primary" id="btnConfirmAdd">{% translate "Confirm" %}</button>
                 </div>
             </div>
         </div>
