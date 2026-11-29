@@ -34,4 +34,10 @@ urlpatterns = [
             template_name="events/sw.js", content_type='application/javascript', extra_context={'build_id': BUILD_ID}
         )), name='sw'
     ),
+    # Fixed address: Chrome uses it to update the installed app (icons, colors, name)
+    path(
+        'manifest.webmanifest', TemplateView.as_view(
+            template_name="events/manifest.webmanifest", content_type='application/manifest+json'
+        ), name='manifest'
+    ),
 ]

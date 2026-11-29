@@ -1,0 +1,77 @@
+{% load static %}{
+  "name": "Schedama",
+  "short_name": "schedama",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFB703",
+  "theme_color": "#FFB703",
+  "icons": [
+    {
+      "src": "{% static 'events/web-app-manifest-192x192.png' %}",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'events/web-app-manifest-512x512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'events/web-app-manifest-maskable-192x192.png' %}",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "{% static 'events/web-app-manifest-maskable-512x512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Create a new event",
+      "short_name": "New event",
+      "description": "Create a new event on Schedama.com",
+      "url": "{% url 'new_event_view' %}",
+      "icons": [
+        {
+          "src": "{% static 'events/web-app-manifest-192x192.png' %}",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Open event",
+      "short_name": "Open event",
+      "description": "Open a shared event",
+      "url": "{% url 'open_event_view' %}",
+      "icons": [
+        {
+          "src": "{% static 'events/web-app-manifest-192x192.png' %}",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "short_name": "History",
+      "description": "View visited events",
+      "url": "{% url 'history_view' %}",
+      "icons": [
+        {
+          "src": "{% static 'events/web-app-manifest-192x192.png' %}",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

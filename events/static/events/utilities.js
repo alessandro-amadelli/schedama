@@ -30,9 +30,17 @@ function toggleMode() {
     setMode(currentMode);
 }
 
+function updateThemeColor() {
+    // Reads the page background from the CSS, so the bars follow any future color change
+    const bgColor = getComputedStyle(document.body).getPropertyValue("--body-bg-color").trim();
+    if (bgColor) {
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', bgColor);
+    }
+}
+
+
 function setMode(currentMode) {
-    if (!currentMode) {
-        // Default theme mode set to dark
+    if (currentMode !== "light") {
         currentMode = "dark";
     }
 
@@ -45,9 +53,6 @@ function setMode(currentMode) {
 
         // Applying class to body
         body.classList.remove("dark-mode");
-
-        // Changing meta tag color-scheme
-        document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'light');
 
         // Navbar class change
         navbar.classList.remove("navbar-dark");
@@ -78,9 +83,6 @@ function setMode(currentMode) {
         // Applying class to body
         body.classList.add("dark-mode");
 
-        // Changing meta tag color-scheme
-        document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark');
-
         // Navbar class change
         navbar.classList.add("navbar-dark");
 
@@ -105,6 +107,11 @@ function setMode(currentMode) {
             item.classList.add("text-bg-dark");
         });
     }
+
+    // Applying color scheme and theme color
+    document.querySelector('meta[name="color-scheme"]').setAttribute('content', currentMode);
+    updateThemeColor();
+
     // Saving new current mode to localStorage
     localStorage.setItem("currentMode", currentMode);
 

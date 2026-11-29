@@ -5,7 +5,7 @@
 <html lang="en">
   <head>
     <!-- Manifest -->
-    <link rel="manifest" href="{% static 'events/manifest.webmanifest' %}">
+    <link rel="manifest" href="{% url 'manifest' %}">
 
     <!-- Service worker registration -->
     <script>
@@ -27,7 +27,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#FFB703" />
+    <meta name="theme-color" content="#023047" />
+    <script>
+      // Phone bars with the same color as the page background (--body-bg-color), set before the page is drawn
+      try {
+        if (localStorage.getItem("currentMode") === "light") {
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", "#D5E4EB");
+        }
+      } catch (err) {}
+    </script>
 
     <!-- Icons -->
     <link rel="icon" type="image/png" sizes="96x96" href="{% static 'events/favicon-96x96.png' %}">
