@@ -6,7 +6,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#FFB703",
-  "theme_color": "#FFB703",
+  "theme_color": "#023047",
   "icons": [
     {
       "src": "{% static 'events/web-app-manifest-192x192.png' %}",
