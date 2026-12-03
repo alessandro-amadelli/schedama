@@ -139,8 +139,11 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 CACHE_TTL = 60 * 15  # for views
 CACHE_DB_TTL = 60 * 60 * 24 * 2  # for database records (eg.: events)
 
+# Current environment ("PRODUCTION" on Render, "TEST" otherwise)
+SCHEDAMA_ENVIRONMENT = os.environ.get("SCHEDAMA_ENVIRONMENT", "TEST")
+
 # If production environment
-if os.environ.get("SCHEDAMA_ENVIRONMENT", "TEST") == "PRODUCTION":
+if SCHEDAMA_ENVIRONMENT == "PRODUCTION":
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
@@ -192,3 +195,7 @@ SCHEDAMA_API_TOKEN = os.environ.get(
     "SCHEDAMA_API_TOKEN",
     "tFT9OQDZV8cyQu50mkIdJsSgasx6UetM0N5lxgNI_quNPRBpacTQY3JVkszkb50j04DtXU7AHrAkV9x9YESvfg"
 )
+
+# Telegram bot used to notify the site owner when a new event is created (production only)
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")

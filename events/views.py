@@ -20,6 +20,7 @@ from collections import Counter
 import schedama.dynamodb_ops as dynamodb_ops
 from schedama.settings import CACHE_TTL, CACHE_DB_TTL, SECRET_KEY
 from .forms import EventForm, PasswordForm, PARTICIPANT_NAME_MAX_LENGTH
+from .notifications import notify_new_event
 
 
 # Constants
@@ -224,6 +225,9 @@ def save_event_view(request):
             )
         }
         return JsonResponse(response)
+
+    # Telegram message to the site owner (production only, sent in the background)
+    notify_new_event()
 
     response = {
         "status": "OK",
