@@ -345,7 +345,6 @@ function prepareModalAddPart() {
         newDateSwitch.setAttribute("type", "checkbox");
         newDateSwitch.setAttribute("value", date.value);
         newDateSwitch.setAttribute("name", "switchAddParticipant");
-        newDateSwitch.setAttribute("checked", "true");
         newDateSwitch.classList.add("btn-check");
 
         const [dayText, timeText] = formatDateChoice(date.value, lang);

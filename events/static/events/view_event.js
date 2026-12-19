@@ -395,7 +395,7 @@ function clearParticipateModal() {
     const partName = document.querySelector("#newPartName");
     partName.value = "";
     document.querySelector("#modalParticipate").querySelectorAll("input[type=checkbox]").forEach((check) => {
-        check.checked = true;
+        check.checked = false;
     });
     document.querySelector("#btnConfirmParticipate").disabled = false;
 }

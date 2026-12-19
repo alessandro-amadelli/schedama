@@ -467,7 +467,7 @@
                         <div class="date-choices" role="group" aria-labelledby="participatePrefsLabel">
                             <span class="form-label" id="participatePrefsLabel">{% translate "Preferences" %}</span>
                             {% for date in event.dates_formatted %}
-                                <input type="checkbox" class="btn-check" value="{{ date|date:'c'|slice:'-3' }}" name="switchAddParticipant" id="check{{ forloop.counter0 }}" checked>
+                                <input type="checkbox" class="btn-check" value="{{ date|date:'c'|slice:'-3' }}" name="switchAddParticipant" id="check{{ forloop.counter0 }}">
                                 <label class="date-choice" for="check{{ forloop.counter0 }}">
                                     <span class="date-choice-text">{{ date|date:"D j b" }} <span class="date-choice-time">· {{ date|date:"H:i" }}</span></span>
                                     <span class="date-choice-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
