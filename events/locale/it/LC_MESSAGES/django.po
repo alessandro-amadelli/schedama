@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:36+0100\n"
+"POT-Creation-Date: 2026-12-24 13:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -174,34 +174,34 @@ msgid "You can add all the relevant information to your event, such as:"
 msgstr "Puoi aggiungere tutte le informazioni rilevanti al tuo evento, come:"
 
 #: .\events\templates\events\about_us.html:82
-#: .\events\templates\events\edit_event.html:77
+#: .\events\templates\events\edit_event.html:169
 #: .\events\templates\events\new_event.html:56
 msgid "Title"
 msgstr "Titolo"
 
 #: .\events\templates\events\about_us.html:83
-#: .\events\templates\events\edit_event.html:91
-#: .\events\templates\events\edit_event.html:97
+#: .\events\templates\events\edit_event.html:183
+#: .\events\templates\events\edit_event.html:189
 #: .\events\templates\events\new_event.html:60
-#: .\events\templates\events\view_event.html:214
+#: .\events\templates\events\view_event.html:281
 msgid "Description"
 msgstr "Descrizione"
 
 #: .\events\templates\events\about_us.html:84
-#: .\events\templates\events\edit_event.html:106
+#: .\events\templates\events\edit_event.html:198
 #: .\events\templates\events\new_event.html:136
-#: .\events\templates\events\view_event.html:190
+#: .\events\templates\events\view_event.html:257
 msgid "Location"
 msgstr "Location"
 
 #: .\events\templates\events\about_us.html:85
-#: .\events\templates\events\edit_event.html:138
+#: .\events\templates\events\edit_event.html:230
 msgid "Date and time"
 msgstr "Data e ora"
 
 #: .\events\templates\events\about_us.html:86
-#: .\events\templates\events\edit_event.html:164
-#: .\events\templates\events\view_event.html:170
+#: .\events\templates\events\edit_event.html:264
+#: .\events\templates\events\view_event.html:237
 msgid "Duration"
 msgstr "Durata"
 
@@ -265,8 +265,8 @@ msgid "You can create private events and protect them with a password"
 msgstr "Puoi creare eventi privati e proteggerli con una password"
 
 #: .\events\templates\events\about_us.html:125
-#: .\events\templates\events\edit_event.html:402
-#: .\events\templates\events\edit_event.html:410
+#: .\events\templates\events\edit_event.html:516
+#: .\events\templates\events\edit_event.html:522
 msgid "Maintenance mode"
 msgstr "Modalità manutenzione"
 
@@ -302,11 +302,11 @@ msgstr ""
 "Ci lavoro nel mio tempo libero quindi, se ti piace, spargi la voce e insieme "
 "potremo far crescere Schedama."
 
-#: .\events\templates\events\edit_event.html:9
+#: .\events\templates\events\edit_event.html:10
 msgid "Manage your event on Schedama.com | Schedama"
 msgstr "Gestisci il tuo evento su | Schedama"
 
-#: .\events\templates\events\edit_event.html:10
+#: .\events\templates\events\edit_event.html:11
 msgid ""
 "You can fully manage your event, add/remove participant, modify event dates, "
 "description, etc."
@@ -314,53 +314,117 @@ msgstr ""
 "Puoi completamente gestire il tuo evento, aggiungere/rimuovere partecipanti, "
 "modificare le date, la descrizione, ecc."
 
-#: .\events\templates\events\edit_event.html:17
-#: .\events\templates\events\view_event.html:47
+#: .\events\templates\events\edit_event.html:18
+#: .\events\templates\events\view_event.html:53
 msgid "Event Cancelled"
 msgstr "Evento Annullato"
 
-#: .\events\templates\events\edit_event.html:25
+#: .\events\templates\events\edit_event.html:26
 msgid "Event administration"
 msgstr "Amministrazione evento"
 
-#: .\events\templates\events\edit_event.html:26
+#: .\events\templates\events\edit_event.html:27
 msgid "Manage your event"
 msgstr "Gestisci il tuo evento"
 
-#: .\events\templates\events\edit_event.html:38
-#: .\events\templates\events\view_event.html:92
+#: .\events\templates\events\edit_event.html:39
+#: .\events\templates\events\view_event.html:130
 msgid "A password is needed to access this event."
 msgstr "È necessaria una password per accedere a questo evento."
 
-#: .\events\templates\events\edit_event.html:40
-#: .\events\templates\events\edit_event.html:388
+#: .\events\templates\events\edit_event.html:41
+#: .\events\templates\events\edit_event.html:496
 #: .\events\templates\events\new_event.html:261
 #: .\events\templates\events\private_event.html:9
-#: .\events\templates\events\view_event.html:94
+#: .\events\templates\events\view_event.html:132
 msgid "Private event"
 msgstr "Evento privato"
 
-#: .\events\templates\events\edit_event.html:49
+#: .\events\templates\events\edit_event.html:55
+#: .\events\templates\events\edit_event.html:252
+msgid "Event date"
+msgstr "Data evento"
+
+#: .\events\templates\events\edit_event.html:56
+msgid "To be confirmed"
+msgstr "Da confermare"
+
+#: .\events\templates\events\edit_event.html:57
+#: .\events\templates\events\view_event.html:374
+#: .\events\templates\events\view_event.html:541
+msgctxt "event date"
+msgid "Confirmed"
+msgstr "Confermata"
+
+#: .\events\templates\events\edit_event.html:62
+msgid ""
+"Choose when the event will take place: participants will see it as the "
+"official date."
+msgstr ""
+"Scegli quando si terrà l'evento: i partecipanti la vedranno come data "
+"ufficiale."
+
+#: .\events\templates\events\edit_event.html:71
+#: .\events\templates\events\edit_event.html:114
+#, python-format
+msgid "%(counter)s of %(total)s available"
+msgid_plural "%(counter)s of %(total)s available"
+msgstr[0] "%(counter)s su %(total)s disponibile"
+msgstr[1] "%(counter)s su %(total)s disponibili"
+
+#: .\events\templates\events\edit_event.html:72
+#, python-format
+msgid "Confirm %(date)s"
+msgstr "Conferma %(date)s"
+
+#: .\events\templates\events\edit_event.html:79
+msgid "Most voted"
+msgstr "Più votata"
+
+#: .\events\templates\events\edit_event.html:93
+#: .\events\templates\events\edit_event.html:556
+#: .\events\templates\events\view_event.html:459
+#: .\events\templates\events\view_event.html:549
+msgid "Cancel"
+msgstr "Annulla"
+
+#: .\events\templates\events\edit_event.html:119
+msgid ""
+"Participants see it as the official date. The countdown and the calendar use "
+"this date."
+msgstr ""
+"I partecipanti la vedono come data ufficiale. Il conto alla rovescia e il "
+"calendario usano questa data."
+
+#: .\events\templates\events\edit_event.html:123
+msgid "Change date"
+msgstr "Cambia data"
+
+#: .\events\templates\events\edit_event.html:127
+msgid "Undo confirmation"
+msgstr "Annulla conferma"
+
+#: .\events\templates\events\edit_event.html:141
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: .\events\templates\events\edit_event.html:55
+#: .\events\templates\events\edit_event.html:147
 msgid "Participant page"
 msgstr "Pagina partecipante"
 
-#: .\events\templates\events\edit_event.html:63
+#: .\events\templates\events\edit_event.html:155
 msgid "Author"
 msgstr "Autore"
 
-#: .\events\templates\events\edit_event.html:69
+#: .\events\templates\events\edit_event.html:161
 msgid "Event author"
 msgstr "Autore evento"
 
-#: .\events\templates\events\edit_event.html:83
+#: .\events\templates\events\edit_event.html:175
 msgid "Event title"
 msgstr "Titolo evento"
 
-#: .\events\templates\events\edit_event.html:91
+#: .\events\templates\events\edit_event.html:183
 #: .\events\templates\events\new_event.html:60
 #: .\events\templates\events\new_event.html:92
 #: .\events\templates\events\new_event.html:176
@@ -368,173 +432,177 @@ msgstr "Titolo evento"
 msgid "Optional"
 msgstr "Facoltativo"
 
-#: .\events\templates\events\edit_event.html:114
+#: .\events\templates\events\edit_event.html:206
 msgid "Event location"
 msgstr "Location evento"
 
-#: .\events\templates\events\edit_event.html:122
+#: .\events\templates\events\edit_event.html:214
 msgid "Parking spot"
 msgstr "Parcheggio evento"
 
-#: .\events\templates\events\edit_event.html:130
+#: .\events\templates\events\edit_event.html:222
 msgid "Event parking"
 msgstr "Parcheggio evento"
 
-#: .\events\templates\events\edit_event.html:144
+#: .\events\templates\events\edit_event.html:237
+msgid ""
+"You have changed the confirmed date: when you save, the confirmation will be "
+"removed and you can choose the date again."
+msgstr ""
+"Hai modificato la data confermata: al salvataggio la conferma verrà "
+"annullata e potrai scegliere di nuovo la data."
+
+#: .\events\templates\events\edit_event.html:244
 msgid "Enter a date"
 msgstr "Inserisci una data"
 
-#: .\events\templates\events\edit_event.html:152
-msgid "Event date"
-msgstr "Data evento"
-
-#: .\events\templates\events\edit_event.html:171
+#: .\events\templates\events\edit_event.html:271
 #: .\events\templates\events\new_event.html:103
 msgid "Days"
 msgstr "Giorni"
 
-#: .\events\templates\events\edit_event.html:175
+#: .\events\templates\events\edit_event.html:275
 #: .\events\templates\events\new_event.html:107
 msgid "Hours"
 msgstr "Ore"
 
-#: .\events\templates\events\edit_event.html:179
+#: .\events\templates\events\edit_event.html:279
 #: .\events\templates\events\new_event.html:111
 msgid "Minutes"
 msgstr "Minuti"
 
-#: .\events\templates\events\edit_event.html:187
+#: .\events\templates\events\edit_event.html:287
 msgid "Choose a theme"
 msgstr "Scegli un tema"
 
-#: .\events\templates\events\edit_event.html:192
+#: .\events\templates\events\edit_event.html:292
 msgid "Default"
 msgstr ""
 
-#: .\events\templates\events\edit_event.html:195
+#: .\events\templates\events\edit_event.html:295
 #: .\events\templates\events\new_event.html:184
 msgid "Beach"
 msgstr "Spiaggia"
 
-#: .\events\templates\events\edit_event.html:198
+#: .\events\templates\events\edit_event.html:298
 #: .\events\templates\events\new_event.html:188
 msgid "Birthday party"
 msgstr "Festa di compleanno"
 
-#: .\events\templates\events\edit_event.html:201
+#: .\events\templates\events\edit_event.html:301
 #: .\events\templates\events\new_event.html:196
 msgid "Drink"
 msgstr "Aperitivo"
 
-#: .\events\templates\events\edit_event.html:204
+#: .\events\templates\events\edit_event.html:304
 #: .\events\templates\events\new_event.html:204
 msgid "Forest"
 msgstr "Foresta"
 
-#: .\events\templates\events\edit_event.html:207
+#: .\events\templates\events\edit_event.html:307
 #: .\events\templates\events\new_event.html:208
 msgid "Graduation"
 msgstr "Diploma"
 
-#: .\events\templates\events\edit_event.html:210
+#: .\events\templates\events\edit_event.html:310
 #: .\events\templates\events\new_event.html:212
 msgid "Match"
 msgstr "Sfida"
 
-#: .\events\templates\events\edit_event.html:213
+#: .\events\templates\events\edit_event.html:313
 #: .\events\templates\events\new_event.html:216
 msgid "Meeting"
 msgstr ""
 
-#: .\events\templates\events\edit_event.html:216
+#: .\events\templates\events\edit_event.html:316
 #: .\events\templates\events\new_event.html:220
 msgid "Mountain"
 msgstr "Montagna"
 
-#: .\events\templates\events\edit_event.html:219
+#: .\events\templates\events\edit_event.html:319
 #: .\events\templates\events\new_event.html:224
 msgid "Music"
 msgstr "Musica"
 
-#: .\events\templates\events\edit_event.html:222
+#: .\events\templates\events\edit_event.html:322
 #: .\events\templates\events\new_event.html:192
 msgid "Pizza"
 msgstr ""
 
-#: .\events\templates\events\edit_event.html:225
+#: .\events\templates\events\edit_event.html:325
 #: .\events\templates\events\new_event.html:228
 msgid "Movie"
 msgstr "Film"
 
-#: .\events\templates\events\edit_event.html:228
+#: .\events\templates\events\edit_event.html:328
 #: .\events\templates\events\new_event.html:232
 msgid "Relax"
 msgstr ""
 
-#: .\events\templates\events\edit_event.html:231
+#: .\events\templates\events\edit_event.html:331
 #: .\events\templates\events\new_event.html:236
 msgid "Event"
 msgstr "Evento"
 
-#: .\events\templates\events\edit_event.html:234
+#: .\events\templates\events\edit_event.html:334
 #: .\events\templates\events\new_event.html:240
 msgid "Travel"
 msgstr "Viaggio"
 
-#: .\events\templates\events\edit_event.html:241
+#: .\events\templates\events\edit_event.html:341
 #: .\events\templates\events\new_event.html:246
-#: .\events\templates\events\view_event.html:180
+#: .\events\templates\events\view_event.html:247
 msgid "Participants"
 msgstr "Partecipanti"
 
-#: .\events\templates\events\edit_event.html:245
-#: .\events\templates\events\edit_event.html:426
+#: .\events\templates\events\edit_event.html:345
+#: .\events\templates\events\edit_event.html:543
 #: .\events\templates\events\new_event.html:249
 msgid "Add participant"
 msgstr "Aggiungi partecipante"
 
-#: .\events\templates\events\edit_event.html:279
+#: .\events\templates\events\edit_event.html:379
 msgid "Removed participants"
 msgstr "Partecipanti rimossi"
 
-#: .\events\templates\events\edit_event.html:281
+#: .\events\templates\events\edit_event.html:381
 msgid "To restore one or more removed participants:"
 msgstr "Per ripristinare uno o più partecipanti rimossi:"
 
-#: .\events\templates\events\edit_event.html:283
+#: .\events\templates\events\edit_event.html:383
 msgid "Click on participants' name"
 msgstr "Clicca sui nomi dei partecipanti"
 
-#: .\events\templates\events\edit_event.html:284
+#: .\events\templates\events\edit_event.html:384
 msgid "Selected participants will appear in yellow"
 msgstr "I partecipanti selezionati appariranno in giallo"
 
-#: .\events\templates\events\edit_event.html:285
+#: .\events\templates\events\edit_event.html:385
 msgid "Click <strong>Save</strong> to confirm"
 msgstr "Clicca <strong>Salva</strong> per confermare"
 
-#: .\events\templates\events\edit_event.html:299
+#: .\events\templates\events\edit_event.html:399
 #: .\events\templates\events\under_maintenance.html:68
-#: .\events\templates\events\view_event.html:393
+#: .\events\templates\events\view_event.html:462
 msgid "Save"
 msgstr "Salva"
 
-#: .\events\templates\events\edit_event.html:309
+#: .\events\templates\events\edit_event.html:409
 msgid ""
 "By clicking <strong>Cancel event</strong> button you'll cancel this event."
 msgstr ""
 "Cliccando il pulsante <strong>Annulla evento</strong> annullerai questo "
 "evento."
 
-#: .\events\templates\events\edit_event.html:313
+#: .\events\templates\events\edit_event.html:413
 msgid "After clicking the button:"
 msgstr "Dopo aver cliccato il pulsante:"
 
-#: .\events\templates\events\edit_event.html:315
+#: .\events\templates\events\edit_event.html:415
 msgid "The event will be flagged as <strong>Cancelled</strong>"
 msgstr "L'evento verrà segnato come <strong>Annullato</strong>"
 
-#: .\events\templates\events\edit_event.html:316
+#: .\events\templates\events\edit_event.html:416
 msgid ""
 "<strong>Participants</strong> permission will be deactivated so they "
 "<strong>will only be able to view the event</strong>"
@@ -542,7 +610,7 @@ msgstr ""
 "I permessi dei <strong>partecipanti</strong> saranno disattivati quindi "
 "<strong>potranno solamente visualizzare l'evento</strong>"
 
-#: .\events\templates\events\edit_event.html:317
+#: .\events\templates\events\edit_event.html:417
 msgid ""
 "The <strong>event will be forever deleted after 2 days</strong> without "
 "possibility to recover it"
@@ -550,7 +618,7 @@ msgstr ""
 "<strong>L'evento sarà eliminato per sempre dopo 2 giorni</strong> senza "
 "possibilità di recuperarlo"
 
-#: .\events\templates\events\edit_event.html:318
+#: .\events\templates\events\edit_event.html:418
 msgid ""
 "<strong>It will still be possible to undo the cancellation</strong> in the "
 "following 2 days, before the event is deleted"
@@ -558,23 +626,23 @@ msgstr ""
 "<strong>Sarà ancora possibile cancellare l'annullamento</strong> nei "
 "successivi 2 giorni, prima che l'evento sia eliminato"
 
-#: .\events\templates\events\edit_event.html:325
+#: .\events\templates\events\edit_event.html:425
 msgid "I understand"
 msgstr "Capisco"
 
-#: .\events\templates\events\edit_event.html:331
+#: .\events\templates\events\edit_event.html:431
 msgid "Cancel event"
 msgstr "Annulla evento"
 
-#: .\events\templates\events\edit_event.html:335
+#: .\events\templates\events\edit_event.html:435
 msgid "The end is near!"
 msgstr "La fine è vicina!"
 
-#: .\events\templates\events\edit_event.html:336
+#: .\events\templates\events\edit_event.html:436
 msgid "Expiration date:"
 msgstr "Data di scadenza:"
 
-#: .\events\templates\events\edit_event.html:338
+#: .\events\templates\events\edit_event.html:438
 msgid ""
 "Ok, calm down...the event is flagged as <strong>Cancelled</strong> and will "
 "be permanently deleted after the expiration date."
@@ -582,7 +650,7 @@ msgstr ""
 "Ok, calma...l'evento è segnato come <strong>Annullato</strong> e sarà "
 "eliminato definitivamente dopo la data di scadenza."
 
-#: .\events\templates\events\edit_event.html:339
+#: .\events\templates\events\edit_event.html:439
 msgid ""
 "Sometimes it is useful to let things go...but if you changed your mind, it's "
 "not too late!"
@@ -590,22 +658,22 @@ msgstr ""
 "A volte è utile lasciarsi le cose alle spalle...ma se hai cambiato idea, non "
 "è troppo tardi!"
 
-#: .\events\templates\events\edit_event.html:341
+#: .\events\templates\events\edit_event.html:441
 msgid "To reactivate the event: "
 msgstr "Per riattivare l'evento: "
 
-#: .\events\templates\events\edit_event.html:343
+#: .\events\templates\events\edit_event.html:443
 msgid "Click on <strong>Reactivate event</strong> button below"
 msgstr "Clicca il pulsante <strong>Riattiva evento</strong> che trovi sotto"
 
-#: .\events\templates\events\edit_event.html:344
+#: .\events\templates\events\edit_event.html:444
 msgid ""
 "<strong>Event will be reactivated</strong> and it's deletion will be canceled"
 msgstr ""
 "<strong>L'evento sarà riattivato</strong> e la sua eliminazione sarà "
 "annullata"
 
-#: .\events\templates\events\edit_event.html:345
+#: .\events\templates\events\edit_event.html:445
 msgid ""
 "After reactivation, <strong>check participants permission</strong> "
 "(permissions had been deactivated upon event cancellation)"
@@ -613,38 +681,50 @@ msgstr ""
 "Dopo la riattivazione, <strong>controlla i permessi dei partecipanti</"
 "strong> (i permessi sono stati disattivati con l'annullamento dell'evento)"
 
-#: .\events\templates\events\edit_event.html:352
+#: .\events\templates\events\edit_event.html:452
 msgid "Reactivate event"
 msgstr "Riattiva evento"
 
-#: .\events\templates\events\edit_event.html:364
+#: .\events\templates\events\edit_event.html:464
 msgid "Event settings"
 msgstr "Impostazioni evento"
 
-#: .\events\templates\events\edit_event.html:369
+#: .\events\templates\events\edit_event.html:465
+#: .\events\templates\events\edit_event.html:544
+#: .\events\templates\events\new_event.html:418
+#: .\events\templates\events\view_event.html:411
+#: .\events\templates\events\view_event.html:465
+#: .\events\templates\events\view_event.html:479
+#: .\events\templates\events\view_event.html:491
+#: .\events\templates\events\view_event.html:515
+#: .\events\templates\events\view_event.html:529
+msgid "Close"
+msgstr "Chiudi"
+
+#: .\events\templates\events\edit_event.html:470
 msgid "Choose what participants are allowed to do"
 msgstr "Scegli cosa possono fare i partecipanti"
 
-#: .\events\templates\events\edit_event.html:373
+#: .\events\templates\events\edit_event.html:472
 #: .\events\templates\events\new_event.html:293
 msgid "Add participants"
 msgstr "Aggiungi partecipanti"
 
-#: .\events\templates\events\edit_event.html:378
+#: .\events\templates\events\edit_event.html:479
 #: .\events\templates\events\new_event.html:303
 msgid "Edit participants"
 msgstr "Modifica partecipanti"
 
-#: .\events\templates\events\edit_event.html:382
+#: .\events\templates\events\edit_event.html:486
 #: .\events\templates\events\new_event.html:313
 msgid "Remove participants"
 msgstr "Rimuovi partecipanti"
 
-#: .\events\templates\events\edit_event.html:384
+#: .\events\templates\events\edit_event.html:494
 msgid "Security"
 msgstr "Sicurezza"
 
-#: .\events\templates\events\edit_event.html:393
+#: .\events\templates\events\edit_event.html:505
 msgid ""
 "If you set or change the event password, everyone will need to enter this "
 "password to access the event."
@@ -652,33 +732,33 @@ msgstr ""
 "Se imposti o cambi la password dell'evento, tutti dovranno inserire questa "
 "password per accedere all'evento."
 
-#: .\events\templates\events\edit_event.html:395
+#: .\events\templates\events\edit_event.html:507
 #: .\events\templates\events\private_event.html:37
 msgid "Password"
 msgstr ""
 
-#: .\events\templates\events\edit_event.html:399
+#: .\events\templates\events\edit_event.html:511
 #: .\events\templates\events\new_event.html:275
 msgid "Repeat password"
 msgstr "Ripeti password"
 
-#: .\events\templates\events\edit_event.html:405
+#: .\events\templates\events\edit_event.html:519
 msgid "You can activate maintenance mode to temporarily hide your event."
 msgstr ""
 "Puoi attivare la modalità manutenzione per nascondere temporaneamente il tuo "
 "evento."
 
-#: .\events\templates\events\edit_event.html:432
+#: .\events\templates\events\edit_event.html:548
 msgid "Particpant name"
 msgstr "Nome partecipante"
 
-#: .\events\templates\events\edit_event.html:436
-#: .\events\templates\events\view_event.html:390
-#: .\events\templates\events\view_event.html:477
-msgid "Cancel"
-msgstr "Annulla"
+#: .\events\templates\events\edit_event.html:552
+#: .\events\templates\events\view_event.html:340
+#: .\events\templates\events\view_event.html:537
+msgid "Preferences"
+msgstr "Preferenze"
 
-#: .\events\templates\events\edit_event.html:437
+#: .\events\templates\events\edit_event.html:557
 msgid "Confirm"
 msgstr "Conferma"
 
@@ -1008,7 +1088,8 @@ msgstr "Es.: Cena di classe"
 
 #: .\events\templates\events\new_event.html:61
 msgid "Useful information for participants: where to meet, what to bring…"
-msgstr "Informazioni utili per i partecipanti: dove ci si trova, cosa portare..."
+msgstr ""
+"Informazioni utili per i partecipanti: dove ci si trova, cosa portare..."
 
 #: .\events\templates\events\new_event.html:67
 #: .\events\templates\events\new_event.html:122
@@ -1022,7 +1103,8 @@ msgstr "Quando potrebbe essere?"
 
 #: .\events\templates\events\new_event.html:79
 msgid "Add one or more dates: participants will choose the one they prefer."
-msgstr "Aggiungi una o più date: i partecipanti sceglieranno quella che preferiscono."
+msgstr ""
+"Aggiungi una o più date: i partecipanti sceglieranno quella che preferiscono."
 
 #: .\events\templates\events\new_event.html:85
 msgid "Add a date"
@@ -1053,7 +1135,8 @@ msgstr "Dove vi incontrerete?"
 
 #: .\events\templates\events\new_event.html:134
 msgid "Both fields are optional: if you don't know yet, just go ahead."
-msgstr "Entrambe i campi sono opzionali: se non sei ancora sicuro, prosegui pure."
+msgstr ""
+"Entrambe i campi sono opzionali: se non sei ancora sicuro, prosegui pure."
 
 #: .\events\templates\events\new_event.html:139
 msgid "Address or name of the place"
@@ -1136,7 +1219,8 @@ msgid ""
 "Check the details. You can also change them later from the administration "
 "page."
 msgstr ""
-"Controlla i dettagli. Puoi anche cambiarli in seguito dalla pagina di amministrazione."
+"Controlla i dettagli. Puoi anche cambiarli in seguito dalla pagina di "
+"amministrazione."
 
 #: .\events\templates\events\new_event.html:344
 msgid "If you have any doubt concerning your data, please check our"
@@ -1159,8 +1243,8 @@ msgid ""
 "Send this link to the people you want to invite: they will be able to choose "
 "the dates they prefer."
 msgstr ""
-"Invia questo link alle persone che vuoi invitare: potranno scegliere "
-"le date che preferiscono."
+"Invia questo link alle persone che vuoi invitare: potranno scegliere le date "
+"che preferiscono."
 
 #: .\events\templates\events\new_event.html:375
 msgid "Share"
@@ -1183,8 +1267,8 @@ msgid ""
 "You need it to edit or cancel the event. <strong>Keep it to yourself and "
 "save it:</strong> it's the only way to manage it."
 msgstr ""
-"Ne hai bisogno per modificare o annullare l'evento. <strong>Conservalo e "
-"non condividerlo:</strong> è l'unico modo per gestirlo."
+"Ne hai bisogno per modificare o annullare l'evento. <strong>Conservalo e non "
+"condividerlo:</strong> è l'unico modo per gestirlo."
 
 #: .\events\templates\events\new_event.html:397
 msgid "Copy admin link"
@@ -1195,45 +1279,42 @@ msgstr "Copia link amministrazione"
 msgid ""
 "Also saved in the <a href=\"%(history_url)s\">History</a> of this browser."
 msgstr ""
-"Salvato anche nella <a href=\"%(history_url)s\">Cronologia</a> di questo browser."
+"Salvato anche nella <a href=\"%(history_url)s\">Cronologia</a> di questo "
+"browser."
 
 #: .\events\templates\events\new_event.html:407
 msgid "Open the event"
 msgstr "Apri l'evento"
 
 #: .\events\templates\events\new_event.html:412
+#: .\events\templates\events\view_event.html:473
 msgid "QR code"
 msgstr "Codice QR"
 
 #: .\events\templates\events\new_event.html:417
+#: .\events\templates\events\view_event.html:478
 msgid "Scan it to open the participant page."
 msgstr "Scansiona per aprire la pagina partecipante."
 
-#: .\events\templates\events\new_event.html:418
-#: .\events\templates\events\view_event.html:396
-#: .\events\templates\events\view_event.html:444
-msgid "Close"
-msgstr "Chiudi"
-
-#: .\events\templates\events\new_event.html:429
+#: .\events\templates\events\new_event.html:430
 msgid "Restore unsaved data"
 msgstr "Ripristina dati non salvati"
 
-#: .\events\templates\events\new_event.html:433
+#: .\events\templates\events\new_event.html:431
 msgid "It seems you have worked on a new event without saving."
 msgstr "Sembra che tu abbia lavorato ad un nuovo evento senza salvare."
 
-#: .\events\templates\events\new_event.html:434
+#: .\events\templates\events\new_event.html:431
 msgid "Do you wish to reload previous data?"
 msgstr "Vuoi ricaricare i dati precedenti?"
+
+#: .\events\templates\events\new_event.html:435
+msgid "Restore data"
+msgstr "Ripristina i dati"
 
 #: .\events\templates\events\new_event.html:438
 msgid "Nah, don't care"
 msgstr "Nah, non mi interessa"
-
-#: .\events\templates\events\new_event.html:441
-msgid "Restore data"
-msgstr "Ripristina i dati"
 
 #: .\events\templates\events\open_event.html:9
 msgid "Open a shared event to participate | Schedama.com"
@@ -1597,38 +1678,66 @@ msgstr ""
 "Puoi vedere i dettagli dell'evento, registrare la tua partecipazione e "
 "vedere gli altri partecipanti."
 
-#: .\events\templates\events\view_event.html:60
+#: .\events\templates\events\view_event.html:66
 msgid "Logout"
 msgstr ""
 
-#: .\events\templates\events\view_event.html:69
+#: .\events\templates\events\view_event.html:78
+msgid "Confirmed date"
+msgstr "Data confermata"
+
+#: .\events\templates\events\view_event.html:88
+#: .\events\templates\events\view_event.html:106
 msgid "Starts in"
 msgstr "Inizia tra"
 
-#: .\events\templates\events\view_event.html:71
-msgid "d"
-msgstr "g"
+#: .\events\templates\events\view_event.html:90
+msgid "days"
+msgstr "giorni"
 
-#: .\events\templates\events\view_event.html:100
-msgid "Author:"
-msgstr "Autore:"
+#: .\events\templates\events\view_event.html:91
+msgid "hours"
+msgstr "ore"
 
-#: .\events\templates\events\view_event.html:111
+#: .\events\templates\events\view_event.html:92
+msgid "min"
+msgstr "min"
+
+#: .\events\templates\events\view_event.html:93
+msgid "sec"
+msgstr "sec"
+
+#: .\events\templates\events\view_event.html:98
+#: .\events\templates\events\view_event.html:150
 msgid "Add to Google Calendar"
 msgstr "Aggiungi a Google Calendar"
 
-#: .\events\templates\events\view_event.html:121
+#: .\events\templates\events\view_event.html:108
+msgid "d"
+msgstr "g"
+
+#: .\events\templates\events\view_event.html:138
+msgid "Author:"
+msgstr "Autore:"
+
+#: .\events\templates\events\view_event.html:162
+#: .\events\templates\events\view_event.html:174
 msgid "Proposed dates"
 msgstr "Date proposte"
 
-#: .\events\templates\events\view_event.html:124
+#: .\events\templates\events\view_event.html:163
+#: .\events\templates\events\view_event.html:177
 #, python-format
 msgid "%(counter)s date"
 msgid_plural "%(counter)s dates"
 msgstr[0] "%(counter)s data"
 msgstr[1] "%(counter)s date"
 
-#: .\events\templates\events\view_event.html:143
+#: .\events\templates\events\view_event.html:163
+msgid "chosen by the organizer"
+msgstr "scelta fatta dall'organizzatore"
+
+#: .\events\templates\events\view_event.html:201
 msgid ""
 "Best date automatically selected based on attendance. The effective date may "
 "vary as participants enter new confirmations."
@@ -1637,133 +1746,135 @@ msgstr ""
 "data effettiva può variare man mano che i partecipanti inseriscono nuove "
 "conferme."
 
-#: .\events\templates\events\view_event.html:159
+#: .\events\templates\events\view_event.html:217
+msgid "Date confirmed by the organizer"
+msgstr "Data confermata dall'organizzatore"
+
+#: .\events\templates\events\view_event.html:222
 msgid "Best date based on availability"
 msgstr "Miglior data in base alle disponibilità"
 
-#: .\events\templates\events\view_event.html:202
+#: .\events\templates\events\view_event.html:269
 msgid "Parking"
 msgstr "Parcheggio"
 
-#: .\events\templates\events\view_event.html:226
+#: .\events\templates\events\view_event.html:293
 msgid "List"
 msgstr "Lista"
 
-#: .\events\templates\events\view_event.html:233
+#: .\events\templates\events\view_event.html:300
 msgid "Participate"
 msgstr "Partecipa"
 
-#: .\events\templates\events\view_event.html:273
-#: .\events\templates\events\view_event.html:465
-msgid "Preferences"
-msgstr "Preferenze"
-
-#: .\events\templates\events\view_event.html:276
+#: .\events\templates\events\view_event.html:343
 #, python-format
 msgid "%(counter)s participant"
 msgid_plural "%(counter)s participants"
 msgstr[0] "%(counter)s partecipante"
 msgstr[1] "%(counter)s partecipanti"
 
-#: .\events\templates\events\view_event.html:285
+#: .\events\templates\events\view_event.html:352
 #, python-format
 msgid "%(confirmed)s of %(total)s participants chose at least one date"
 msgstr "%(confirmed)s su %(total)s partecipanti hanno scelto almeno una data"
 
-#: .\events\templates\events\view_event.html:293
+#: .\events\templates\events\view_event.html:360
 msgid "confirmed"
 msgstr "confermati"
 
-#: .\events\templates\events\view_event.html:294
+#: .\events\templates\events\view_event.html:361
 msgid "no indication"
 msgstr "nessuna indicazione"
 
-#: .\events\templates\events\view_event.html:300
+#: .\events\templates\events\view_event.html:367
 msgid "Votes per date"
 msgstr "Voti per data"
 
-#: .\events\templates\events\view_event.html:307
+#: .\events\templates\events\view_event.html:376
 msgid "Best"
 msgstr "Migliore"
 
-#: .\events\templates\events\view_event.html:316
+#: .\events\templates\events\view_event.html:385
 msgid "No indication"
 msgstr "Nessuna indicazione"
 
-#: .\events\templates\events\view_event.html:327
+#: .\events\templates\events\view_event.html:396
 msgid "No preferences yet."
 msgstr "Ancora nessuna preferenza."
 
-#: .\events\templates\events\view_event.html:340
+#: .\events\templates\events\view_event.html:409
 msgid "Participant list"
 msgstr "Lista partecipanti"
 
-#: .\events\templates\events\view_event.html:347
+#: .\events\templates\events\view_event.html:416
 msgid "View by date"
 msgstr "Vedi per data"
 
-#: .\events\templates\events\view_event.html:351
+#: .\events\templates\events\view_event.html:420
 #, python-format
 msgid "You can click on %(icon_yes)s or %(icon_no)s to change vote."
 msgstr "Puoi cliccare su %(icon_yes)s o %(icon_no)s per cambiare voto."
 
-#: .\events\templates\events\view_event.html:419
+#: .\events\templates\events\view_event.html:490
 msgid "Date view"
 msgstr "Vista per data"
 
-#: .\events\templates\events\view_event.html:423
+#: .\events\templates\events\view_event.html:494
 msgid "Select a date to view confirmed participants"
 msgstr "Seleziona una data per vedere i partecipanti confermati"
 
-#: .\events\templates\events\view_event.html:426
+#: .\events\templates\events\view_event.html:497
 msgid "-"
 msgstr ""
 
-#: .\events\templates\events\view_event.html:441
+#: .\events\templates\events\view_event.html:512
 msgid "Back to list"
 msgstr "Torna alla lista"
 
-#: .\events\templates\events\view_event.html:457
+#: .\events\templates\events\view_event.html:528
 msgid "Join event"
 msgstr "Partecipa all'evento"
 
-#: .\events\templates\events\view_event.html:463
+#: .\events\templates\events\view_event.html:533
 msgid "Name"
 msgstr "Nome"
 
-#: .\events\templates\events\view_event.html:480
+#: .\events\templates\events\view_event.html:552
 msgid "Join"
 msgstr "Partecipa"
 
-#: .\events\views.py:198 .\events\views.py:443 .\events\views.py:467
-#: .\events\views.py:533 .\events\views.py:700 .\events\views.py:709
-#: .\events\views.py:782 .\events\views.py:816
+#: .\events\views.py:220 .\events\views.py:475 .\events\views.py:499
+#: .\events\views.py:588 .\events\views.py:755 .\events\views.py:764
+#: .\events\views.py:837 .\events\views.py:871 .\events\views.py:1007
+#: .\events\views.py:1040
 msgid "Sorry, submitted data is invalid."
 msgstr "Spiacente, i dati inviati non sono validi."
 
-#: .\events\views.py:222
+#: .\events\views.py:244
 msgid "An error has occurred while creating the event. Please try again later."
 msgstr ""
 "Si è verificato un errore durante la creazione dell'evento. Per favore "
 "riprova più tardi."
 
-#: .\events\views.py:366 .\events\views.py:416 .\events\views.py:545
-#: .\events\views.py:725 .\events\views.py:878 .\events\views.py:932
+#: .\events\views.py:398 .\events\views.py:448 .\events\views.py:600
+#: .\events\views.py:780 .\events\views.py:933 .\events\views.py:987
+#: .\events\views.py:1031
 msgid "An error has occurred."
 msgstr "Si è verificato un errore."
 
-#: .\events\views.py:390 .\events\views.py:735 .\events\views.py:1046
-#: .\events\views.py:1089
+#: .\events\views.py:422 .\events\views.py:790 .\events\views.py:1162
+#: .\events\views.py:1205
 msgid "The event is currently under maintenance. Please try again later."
 msgstr "L'evento è attualmente in manutenzione. Per favore riprova più tardi."
 
-#: .\events\views.py:402 .\events\views.py:558 .\events\views.py:682
-#: .\events\views.py:745 .\events\views.py:838 .\events\views.py:851
-#: .\events\views.py:899 .\events\views.py:912 .\events\views.py:1056
+#: .\events\views.py:434 .\events\views.py:613 .\events\views.py:737
+#: .\events\views.py:800 .\events\views.py:893 .\events\views.py:906
+#: .\events\views.py:954 .\events\views.py:967 .\events\views.py:1023
+#: .\events\views.py:1172
 msgid "You are not authorized to perform this operation."
 msgstr "Non sei autorizzato ad eseguire questa operazione."
 
-#: .\events\views.py:431
+#: .\events\views.py:463
 msgid ""
 "Mmmmh, a participant with this name already exists. Maybe you've already "
 "registered? Or just try to be more...original"
@@ -1771,14 +1882,14 @@ msgstr ""
 "Mmmmh, un partecipante con questo nome esiste già. Forse ti sei già "
 "registrato? Oppure prova solo ad essere più...originale"
 
-#: .\events\views.py:977
+#: .\events\views.py:1093
 msgid "Wrong password! Ehm...are you sure you're supposed to see this event?"
 msgstr "Password errata! Ehm...sei sicuro di poter vedere questo evento?"
 
-#: .\events\views.py:1030
+#: .\events\views.py:1146
 msgid "Emoji is required."
 msgstr "Emoji obbligatoria."
 
-#: .\events\views.py:1110
+#: .\events\views.py:1226
 msgid "Too many requests. Please try again later."
 msgstr "Troppe richieste. Per favore riprova più tardi."

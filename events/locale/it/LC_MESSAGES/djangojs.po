@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:36+0100\n"
+"POT-Creation-Date: 2026-12-24 13:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,39 +18,52 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: .\events\static\events\edit_event.js:213
+#: .\events\static\events\edit_event.js:222
 #: .\events\static\events\new_event.js:596
-#: .\events\static\events\view_event.js:306
+#: .\events\static\events\view_event.js:310
 msgid "d"
 msgstr "g"
 
-#: .\events\static\events\edit_event.js:237
+#: .\events\static\events\edit_event.js:246
 msgid "Participant removed"
 msgstr "Partecipante rimosso"
 
-#: .\events\static\events\edit_event.js:285
-msgid "Event Date"
-msgstr "Data evento"
+#: .\events\static\events\edit_event.js:326
+msgid "Confirm date"
+msgstr "Conferma data"
 
-#: .\events\static\events\edit_event.js:315
-msgid "Date added"
-msgstr "Data aggiunta"
-
-#: .\events\static\events\edit_event.js:538
-#: .\events\static\events\new_event.js:848
-msgid "Please, check input fields."
-msgstr "Per favore, controlla i campi di input."
-
-#: .\events\static\events\edit_event.js:568
-#: .\events\static\events\edit_event.js:618
-#: .\events\static\events\edit_event.js:670
+#: .\events\static\events\edit_event.js:380
+#: .\events\static\events\edit_event.js:756
+#: .\events\static\events\edit_event.js:806
+#: .\events\static\events\edit_event.js:858
 #: .\events\static\events\new_event.js:890
 #: .\events\static\events\new_event.js:1002
 #: .\events\static\events\new_event.js:1057
-#: .\events\static\events\view_event.js:465
-#: .\events\static\events\view_event.js:582
+#: .\events\static\events\view_event.js:469
+#: .\events\static\events\view_event.js:586
 msgid "An error has occurred. Please try again later."
 msgstr "Si è verificato un errore. Per favore riprova più tardi."
+
+#: .\events\static\events\edit_event.js:402
+msgid "Event date confirmed"
+msgstr "Data dell'evento confermata"
+
+#: .\events\static\events\edit_event.js:405
+msgid "Confirmation removed"
+msgstr "Conferma annullata"
+
+#: .\events\static\events\edit_event.js:457
+msgid "Event Date"
+msgstr "Data evento"
+
+#: .\events\static\events\edit_event.js:491
+msgid "Date added"
+msgstr "Data aggiunta"
+
+#: .\events\static\events\edit_event.js:726
+#: .\events\static\events\new_event.js:848
+msgid "Please, check input fields."
+msgstr "Per favore, controlla i campi di input."
 
 #: .\events\static\events\history.js:13 .\events\static\events\history.js:25
 #: .\events\static\events\history.js:29
@@ -194,7 +207,7 @@ msgid "Public event: anyone with the link can participate"
 msgstr "Evento pubblico: chiunque abbia il link può partecipare"
 
 #: .\events\static\events\new_event.js:956
-#: .\events\static\events\utilities.js:243
+#: .\events\static\events\utilities.js:248
 msgid "You've been invited to an event on Schedama: "
 msgstr "Sei stato invitato ad un evento su Schedama: "
 
@@ -202,7 +215,7 @@ msgstr "Sei stato invitato ad un evento su Schedama: "
 msgid "Copied!"
 msgstr "Copiato!"
 
-#: .\events\static\events\utilities.js:57
+#: .\events\static\events\utilities.js:61
 msgid "Lights off"
 msgstr "Spegni la luce"
 
@@ -210,22 +223,22 @@ msgstr "Spegni la luce"
 msgid "Lights on"
 msgstr "Accendi la luce"
 
-#: .\events\static\events\utilities.js:121
+#: .\events\static\events\utilities.js:126
 msgid "Loading, please wait."
 msgstr "Caricamento, attendere per favore."
 
-#: .\events\static\events\utilities.js:288
+#: .\events\static\events\utilities.js:293
 msgid "Copy url"
 msgstr "Copia url"
 
-#: .\events\static\events\view_event.js:279
+#: .\events\static\events\view_event.js:283
 msgid "Ended"
 msgstr "Concluso"
 
-#: .\events\static\events\view_event.js:289
+#: .\events\static\events\view_event.js:293
 msgid "In progress"
 msgstr "In corso"
 
-#: .\events\static\events\view_event.js:643
+#: .\events\static\events\view_event.js:647
 msgid "You reacted with"
 msgstr "Hai reagito con"

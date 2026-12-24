@@ -2,8 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Event listener on every input field to enable btn to save event info
     document.querySelectorAll("input").forEach((inp) => {
-        // Ignore input inside modal (managed differently)
-        if (inp.getAttribute("id") != "newPartName") {
+        // Ignore input inside modal and confirmation of the event date (managed differently)
+        if (inp.getAttribute("id") != "newPartName" && inp.getAttribute("name") != "confirmDate") {
             inp.addEventListener("change", enableSave);
         }
     });
@@ -27,10 +27,19 @@ document.addEventListener('DOMContentLoaded', () => {
             w100.remove();
             dateDiv.remove();
             delDiv.remove();
+            refreshConfirmedDateWarning();
 
             enableSave();
         };
     });
+
+    // Warning if the confirmed date is modified
+    document.querySelectorAll("input[name=eventDate]").forEach((inp) => {
+        inp.addEventListener("change", refreshConfirmedDateWarning);
+    });
+
+    // Card to confirm the event date
+    initializeEventDateCard();
 
     // Event listener for duration change
     document.querySelectorAll("input[type=range]").forEach((range) => {
@@ -250,6 +259,169 @@ function enableSave() {
 }
 
 
+function initializeEventDateCard() {
+    const card = document.querySelector("#eventDateCard");
+    if (!card) {
+        return;
+    }
+
+    card.querySelectorAll("input[name=confirmDate]").forEach((radio) => {
+        radio.addEventListener("change", updateConfirmDateButton);
+    });
+    updateConfirmDateButton();
+
+    document.querySelector("#btnConfirmDate").onclick = () => {
+        const selected = card.querySelector("input[name=confirmDate]:checked");
+        if (selected) {
+            sendConfirmedDateToServer(selected.value);
+        }
+    };
+
+    document.querySelector("#btnChangeDate").onclick = () => {
+        selectConfirmDateRadio(card.dataset.confirmed);
+        setEventDateCardState("edit");
+        const selected = card.querySelector("input[name=confirmDate]:checked");
+        if (selected) {
+            selected.focus();
+        }
+    };
+
+    document.querySelector("#btnCancelDateChange").onclick = () => {
+        selectConfirmDateRadio(card.dataset.confirmed);
+        setEventDateCardState("done");
+        document.querySelector("#btnChangeDate").focus();
+    };
+
+    document.querySelector("#btnUndoConfirm").onclick = () => {
+        sendConfirmedDateToServer("");
+    };
+}
+
+
+function setEventDateCardState(state) {
+    // States: "todo" (date to be confirmed), "done" (date confirmed), "edit" (changing the confirmed date)
+    const card = document.querySelector("#eventDateCard");
+    card.dataset.state = state;
+    card.querySelectorAll("[data-show]").forEach((el) => {
+        el.hidden = !el.dataset.show.split(" ").includes(state);
+    });
+    updateConfirmDateButton();
+}
+
+
+function selectConfirmDateRadio(value) {
+    document.querySelectorAll("#eventDateCard input[name=confirmDate]").forEach((radio) => {
+        radio.checked = (radio.value == value);
+    });
+    updateConfirmDateButton();
+}
+
+
+function updateConfirmDateButton() {
+    // The button shows the selected date ("Confirm Saturday 16 January")
+    const card = document.querySelector("#eventDateCard");
+    const btnConfirm = document.querySelector("#btnConfirmDate");
+    const selected = card.querySelector("input[name=confirmDate]:checked");
+
+    document.querySelector("#btnConfirmDateText").innerText = selected ? selected.dataset.button : gettext("Confirm date");
+    // Nothing to confirm if no date is selected or if the selected date is already the confirmed one
+    btnConfirm.disabled = !selected || (card.dataset.state == "edit" && selected.value == card.dataset.confirmed);
+}
+
+
+function showConfirmedDate(radio) {
+    // Fills the confirmed date summary with the data of the selected date
+    document.querySelector("#confirmedMonth").innerText = radio.dataset.month;
+    document.querySelector("#confirmedWeekday").innerText = radio.dataset.weekday;
+    document.querySelector("#confirmedDay").innerText = radio.dataset.day;
+    document.querySelector("#confirmedLong").innerText = radio.dataset.long;
+    document.querySelector("#confirmedRange").innerText = radio.dataset.range;
+    document.querySelector("#confirmedAvailable").innerText = radio.dataset.available;
+    document.querySelector("#confirmedAvailableRow").hidden = !radio.dataset.available;
+}
+
+
+async function sendConfirmedDateToServer(date) {
+    // date: one of the event dates to confirm it, empty string to undo the confirmation
+    const dataFull = getEventData();
+
+    const data = {
+        item_id: dataFull.item_id,
+        admin_key: dataFull.admin_key,
+        date: date
+    }
+
+    let csrftoken = getCookie('csrftoken');
+    if (!csrftoken) {
+        csrftoken = document.querySelector("input[name=csrfmiddlewaretoken]").value;
+    }
+
+    let reqHeaders = new Headers();
+    reqHeaders.append('Content-type', 'application/json');
+    reqHeaders.append('X-CSRFToken', csrftoken);
+
+    let initObject = {
+        method: 'POST',
+        headers: reqHeaders,
+        body: JSON.stringify(data),
+        credentials: 'include',
+    };
+
+    showLoading();
+
+    await fetch('/confirm-date/', initObject)
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
+            confirmedDateUpdated(data, date);
+        })
+        .catch(function (err) {
+            showPageMsg("alert-danger", gettext("An error has occurred. Please try again later."));
+            removeLoading();
+        });
+}
+
+
+function confirmedDateUpdated(data, date) {
+    // The page is not reloaded so that any unsaved changes are not lost
+    removeLoading();
+
+    if (data.status != "OK") {
+        showPageMsg("alert-danger", data.description);
+        return false;
+    }
+
+    const card = document.querySelector("#eventDateCard");
+    card.dataset.confirmed = date;
+
+    if (date) {
+        const radio = card.querySelector(`input[name=confirmDate][value="${date}"]`);
+        showConfirmedDate(radio);
+        setEventDateCardState("done");
+        notify(gettext("Event date confirmed"));
+    } else {
+        setEventDateCardState("todo");
+        notify(gettext("Confirmation removed"));
+    }
+    refreshConfirmedDateWarning();
+}
+
+
+function refreshConfirmedDateWarning() {
+    // If the confirmed date is no longer among the event dates (deleted or modified),
+    // the confirmation will be removed when the event is saved
+    const card = document.querySelector("#eventDateCard");
+    const warning = document.querySelector("#confirmedDateWarning");
+    if (!card || !warning) {
+        return;
+    }
+    const confirmedDate = card.dataset.confirmed;
+    const eventDates = Array.from(document.querySelectorAll("input[name=eventDate]")).map((inp) => inp.value);
+    warning.hidden = !confirmedDate || eventDates.includes(confirmedDate);
+}
+
+
 function enableCancel() {
     document.querySelector("#btnCancelEvent").disabled = !document.querySelector("#checkCancelEvent").checked;
 }
@@ -298,7 +470,9 @@ function createNewDate() {
         new100.remove();
         newDateCol.remove();
         newBtnCol.remove();
+        refreshConfirmedDateWarning();
     }
+    newDateInp.addEventListener("change", refreshConfirmedDateWarning);
     newBtnCol.appendChild(newBtnDel);
 
     //Append new children
@@ -310,6 +484,8 @@ function createNewDate() {
     newDateInp.value = firstDate.value;
     firstDate.value = "";
     setInvalid(firstDate, false);
+
+    refreshConfirmedDateWarning();
 
     // Show notification for the added date
     notify(gettext("Date added"));

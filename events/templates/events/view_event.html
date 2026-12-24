@@ -36,6 +36,12 @@
             const bestDate = JSON.parse(document.getElementById('bestDate').textContent);
         </script>
     {% endif %}
+    {% if event.confirmed_date %}
+        {{ event.confirmed_date|json_script:"confirmedDate" }}
+        <script>
+            const confirmedDate = JSON.parse(document.getElementById('confirmedDate').textContent);
+        </script>
+    {% endif %}
     <script>
         const participants = JSON.parse(document.getElementById('participants').textContent);
         const dates = JSON.parse(document.getElementById('dates').textContent);
@@ -63,6 +69,37 @@
         </div>
     {% endif %}
 
+    {% if event.confirmed_date %}
+    <!-- Confirmed date (it replaces the countdown row) -->
+    <div class="row mb-3">
+        <section class="col-12 confirmed-hero shadow" aria-labelledby="confirmedHeroDate">
+            <span class="confirmed-eyebrow">
+                <span class="confirmed-eyebrow-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                {% translate "Confirmed date" %}
+            </span>
+            <div class="confirmed-when">
+                {% now "Y" as current_year %}
+                <h2 class="confirmed-date" id="confirmedHeroDate">{{ event.confirmed_date_formatted|date:"l j F"|capfirst }}{% if event.confirmed_date_formatted|date:"Y" != current_year %} {{ event.confirmed_date_formatted|date:"Y" }}{% endif %}</h2>
+                <span class="confirmed-time">
+                    {{ event.confirmed_date_formatted|time:"G:i" }} – {% if event.confirmed_end_formatted.date != event.confirmed_date_formatted.date %}{{ event.confirmed_end_formatted|date:"D j M" }} {% endif %}{{ event.confirmed_end_formatted|time:"G:i" }}{% if event.has_location and event.location %} · {{ event.location }}{% endif %}
+                </span>
+            </div>
+            <div class="hero-clock clock-event-not-started" id="clockDiv">
+                <span class="hero-clock-label" id="clockText">{% translate "Starts in" %}</span>
+                <div class="hero-clock-boxes">
+                    <div class="hero-clock-box"><span class="hero-clock-value clockDays">-</span><span class="hero-clock-unit">{% translate "days" %}</span></div>
+                    <div class="hero-clock-box"><span class="hero-clock-value clockHours">--</span><span class="hero-clock-unit">{% translate "hours" %}</span></div>
+                    <div class="hero-clock-box"><span class="hero-clock-value clockMins">--</span><span class="hero-clock-unit">{% translate "min" %}</span></div>
+                    <div class="hero-clock-box"><span class="hero-clock-value clockSecs">--</span><span class="hero-clock-unit">{% translate "sec" %}</span></div>
+                </div>
+            </div>
+            <a href="" class="btn btn-wizard-primary w-100" id="googleCalendarLink">
+                <i class="fa-brands fa-google" aria-hidden="true"></i>
+                {% translate "Add to Google Calendar" %}
+            </a>
+        </section>
+    </div>
+    {% else %}
     <!-- Countdown row -->
     <div class="row mb-3{% if event.is_cancelled %} filter-grayscale{% endif %}">
         <div class="row mx-auto event-clock-div clock-event-not-started justify-content-center rounded shadow display-5 p-3 position-relative" id="clockDiv">
@@ -81,6 +118,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <!-- Event info row -->
     <div class="row mb-4{% if event.is_cancelled %} filter-grayscale{% endif %} info-section">
@@ -106,15 +144,30 @@
             {% endif %}
             <div class="row mb-2">
                 <div class="col-2" id="shareEventCol"></div>
-                <div class="col">
-                    <a href="" class="btn btn-light" id="googleCalendarLink"><i class="fa-brands fa-google"></i>
-                        {%translate "Add to Google Calendar" %}
-                    </a>
-                </div>
+                {% if not event.confirmed_date %}
+                    <div class="col">
+                        <a href="" class="btn btn-light" id="googleCalendarLink"><i class="fa-brands fa-google"></i>
+                            {%translate "Add to Google Calendar" %}
+                        </a>
+                    </div>
+                {% endif %}
             </div>
             
             <!-- Event dates -->
+            {% if event.confirmed_date %}
+            <details class="event-dates event-dates-collapsible mb-4">
+                <summary class="event-dates-toggle">
+                    <i class="fa-solid fa-calendar-days text-green" aria-hidden="true"></i>
+                    <span class="event-dates-toggle-text">
+                        <span class="event-dates-toggle-title">{% translate "Proposed dates" %}</span>
+                        <span class="event-dates-toggle-sub">{% blocktranslate count counter=event.dates|length %}{{ counter }} date{% plural %}{{ counter }} dates{% endblocktranslate %} · {% translate "chosen by the organizer" %}</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down event-dates-chevron" aria-hidden="true"></i>
+                </summary>
+            {% else %}
             <section class="event-dates mb-4" aria-labelledby="eventDatesTitle">
+            {% endif %}
+                {% if not event.confirmed_date %}
                 <div class="event-dates-header">
                     <h2 class="event-dates-title" id="eventDatesTitle">
                         <i class="fa-solid fa-calendar-days text-green" aria-hidden="true"></i>
@@ -127,18 +180,23 @@
                         {% endwith %}
                     </span>
                 </div>
+                {% endif %}
 
                 {% regroup event.dates_formatted by date as days %}
                 <div class="date-grid">
                     {% for day in days %}
-                        <div class="date-leaf{% if event.best_date_formatted.date == day.grouper %} date-leaf-best{% endif %}">
+                        <div class="date-leaf{% if event.best_date_formatted.date == day.grouper or event.confirmed_date_formatted.date == day.grouper %} date-leaf-best{% elif event.confirmed_date %} date-leaf-dim{% endif %}">
                             <div class="date-leaf-month">{{ day.grouper|date:"M" }}</div>
                             <div class="date-leaf-body">
                                 <span class="date-leaf-weekday">{{ day.grouper|date:"D" }}</span>
                                 <span class="date-leaf-day">{{ day.grouper|date:"j" }}</span>
                                 <div class="date-leaf-times">
                                     {% for date in day.list %}
-                                        {% if date == event.best_date_formatted %}
+                                        {% if date == event.confirmed_date_formatted %}
+                                            <span class="date-time date-time-best">
+                                                <i class="fa-solid fa-check" aria-hidden="true"></i>{{ date|time:"G:i" }}
+                                            </span>
+                                        {% elif date == event.best_date_formatted %}
                                             <span class="date-time date-time-best" tabindex="0" data-bs-toggle="tooltip"
                                             data-bs-title="{% translate 'Best date automatically selected based on attendance. The effective date may vary as participants enter new confirmations.' %}">
                                                 <i class="fa-solid fa-check" aria-hidden="true"></i>{{ date|time:"G:i" }}
@@ -153,13 +211,22 @@
                     {% endfor %}
                 </div>
 
-                {% if event.best_date_formatted %}
+                {% if event.confirmed_date %}
+                    <p class="date-legend">
+                        <span class="date-legend-dot" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                        {% translate "Date confirmed by the organizer" %}
+                    </p>
+                {% elif event.best_date_formatted %}
                     <p class="date-legend">
                         <span class="date-legend-dot" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                         {% translate "Best date based on availability" %}
                     </p>
                 {% endif %}
+            {% if event.confirmed_date %}
+            </details>
+            {% else %}
             </section>
+            {% endif %}
 
             <!-- Event details -->
             <div class="info-cards mb-4">
@@ -300,10 +367,12 @@
                         <span class="pref-card-label">{% translate "Votes per date" %}</span>
                         <ul class="pref-rows">
                             {% for row in event.date_votes %}
-                                <li class="pref-row{% if row.date == event.best_date %} pref-row-best{% endif %}{% if not row.count %} pref-row-zero{% endif %}" style="--pct: {% widthratio row.count event.participants|length 100 %}%; --i: {{ forloop.counter0 }}">
+                                <li class="pref-row{% if row.date == event.best_date or row.date == event.confirmed_date %} pref-row-best{% endif %}{% if not row.count %} pref-row-zero{% endif %}" style="--pct: {% widthratio row.count event.participants|length 100 %}%; --i: {{ forloop.counter0 }}">
                                     <span class="pref-label">
                                         {{ row.date_formatted|date:"D j M" }} · {{ row.date_formatted|time:"G:i" }}
-                                        {% if row.date == event.best_date %}
+                                        {% if row.date == event.confirmed_date %}
+                                            <span class="pref-best-pill"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Confirmed" context "event date" %}</span>
+                                        {% elif row.date == event.best_date %}
                                             <span class="pref-best-pill"><i class="fa-solid fa-check" aria-hidden="true"></i> {% translate "Best" %}</span>
                                         {% endif %}
                                     </span>
@@ -469,7 +538,7 @@
                             {% for date in event.dates_formatted %}
                                 <input type="checkbox" class="btn-check" value="{{ date|date:'c'|slice:'-3' }}" name="switchAddParticipant" id="check{{ forloop.counter0 }}">
                                 <label class="date-choice" for="check{{ forloop.counter0 }}">
-                                    <span class="date-choice-text">{{ date|date:"D j b" }} <span class="date-choice-time">· {{ date|date:"H:i" }}</span></span>
+                                    <span class="date-choice-text">{{ date|date:"D j b" }} <span class="date-choice-time">· {{ date|date:"H:i" }}</span>{% if date == event.confirmed_date_formatted %} <span class="date-choice-tag">{% translate "Confirmed" context "event date" %}</span>{% endif %}</span>
                                     <span class="date-choice-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
                                 </label>
                             {% endfor %}

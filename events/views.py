@@ -101,6 +101,11 @@ def validate_event(event_data, custom_validation=False):
         event_data["has_parking"] = form.cleaned_data["has_parking"]
         event_data["parking"] = form.cleaned_data["parking"]
 
+        # The confirmed date must still be one of the event dates (if the administrator
+        # has deleted or changed it, the confirmation is removed)
+        if event_data.get("confirmed_date") and event_data["confirmed_date"] not in event_data["dates"]:
+            event_data.pop("confirmed_date", None)
+
         # Saving event password
         if custom_validation and event_data["private_event"]:
             password = form.cleaned_data.get("password_1", None)
@@ -134,14 +139,30 @@ def save_event_to_db(event_data, custom_validation=False):
     return True, event_data
 
 
-def update_event_in_db(item_id, item_type, update_dict):
-    dynamodb_ops.update_single_event(
-        item_id,
-        item_type,
-        update_dict
-    )
+def update_event_in_db(item_id, item_type, update_dict=None, remove_fields=None):
+    if update_dict:
+        dynamodb_ops.update_single_event(
+            item_id,
+            item_type,
+            update_dict
+        )
+    if remove_fields:
+        dynamodb_ops.remove_event_fields(item_id, item_type, remove_fields)
     cache_key = f"{item_type}_{item_id}"
     cache.delete(cache_key)
+
+
+def get_confirmed_date(event_data):
+    """
+    Returns the date confirmed by the administrator ("" if missing).
+    The confirmed date is ignored for cancelled events and if it is no longer one of the event dates.
+    """
+    confirmed_date = event_data.get("confirmed_date", "")
+    if not confirmed_date or event_data.get("is_cancelled", False):
+        return ""
+    if confirmed_date not in event_data.get("dates", []):
+        return ""
+    return confirmed_date
 
 
 @cache_page(CACHE_TTL)
@@ -161,7 +182,6 @@ def sitemap_view(request):
     return HttpResponse(content, content_type="application/xml")
 
 
-@cache_page(CACHE_TTL)
 def new_event_view(request):
     return render(request, "events/new_event.html")
 
@@ -306,9 +326,16 @@ def participate_view(request, eventID):
         for d, df in zip(event_data["dates"], event_data["dates_formatted"])
     ]
 
-    # Selecting best date for the event (if event has multiple dates and
-    # at least 1 participant)
-    if len(event_data["dates"]) > 1 and len(event_data["participants"]) > 0:
+    # Date confirmed by the administrator: it replaces the best date selected automatically
+    event_data["confirmed_date"] = get_confirmed_date(event_data)
+    if event_data["confirmed_date"]:
+        confirmed_start = datetime.strptime(event_data["confirmed_date"], "%Y-%m-%dT%H:%M")
+        event_data["confirmed_date_formatted"] = confirmed_start
+        event_data["confirmed_end_formatted"] = confirmed_start + timedelta(minutes=event_data["duration"])
+
+    # Selecting best date for the event (if event has multiple dates,
+    # at least 1 participant and no date confirmed by the administrator)
+    elif len(event_data["dates"]) > 1 and len(event_data["participants"]) > 0:
         max_participants_per_date = 0
         best_date = ""
 
@@ -513,6 +540,29 @@ def edit_event_view(request, eventID):
     event_data["dates_formatted"] = [
         datetime.strptime(d, "%Y-%m-%dT%H:%M") for d in event_data["dates"]
     ]
+
+    # "Event date" card: availability for each date, most voted date and confirmed date
+    votes = Counter(d for p in event_data["participants"] for d in p["dates"])
+    most_voted = ""
+    if len(event_data["dates"]) > 1:
+        for d in event_data["dates"]:
+            if votes[d] > votes.get(most_voted, 0):
+                most_voted = d
+    event_data["confirmed_date"] = get_confirmed_date(event_data)
+    event_data["date_options"] = []
+    for d, df in zip(event_data["dates"], event_data["dates_formatted"]):
+        option = {
+            "date": d,
+            "date_formatted": df,
+            "end_formatted": df + timedelta(minutes=event_data["duration"]),
+            "count": votes[d],
+            "is_most_voted": d == most_voted,
+        }
+        event_data["date_options"].append(option)
+        if d == event_data["confirmed_date"]:
+            event_data["confirmed_option"] = option
+    # Date selected by default: the confirmed one, otherwise the most voted (or the first one)
+    event_data["default_pick"] = event_data["confirmed_date"] or most_voted or event_data["dates"][0]
 
     # All checks are passed
     context = {
@@ -935,6 +985,67 @@ def reactivate_event_view(request):
             "status": "ERROR",
             "description": _("An error has occurred.")
         }
+    return JsonResponse(response)
+
+
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
+def confirm_date_view(request):
+    """
+    The administrator confirms the date of the event (or removes the confirmation with an empty date)
+    """
+    if request.method != 'POST':
+        return redirect("index")
+
+    try:
+        request_data = json.loads(request.body)
+    except ValueError:
+        request_data = None
+    if not isinstance(request_data, dict):
+        response = {
+            "status": "ERROR",
+            "description": _("Sorry, submitted data is invalid.")
+        }
+        return JsonResponse(response)
+
+    item_id = str(request_data.get("item_id") or "")
+    admin_key = request_data.get("admin_key")
+    confirmed_date = request_data.get("date") or ""
+
+    # Only event administrators are authorized
+    event_data = get_event_data(item_id) if item_id else None
+    if (
+            not event_data or not admin_key or admin_key != event_data["admin_key"] or
+            (event_data.get("private_event") and not check_event_authorization(request, item_id))
+    ):
+        response = {
+            "status": "ERROR",
+            "description": _("You are not authorized to perform this operation.")
+        }
+        return JsonResponse(response)
+
+    # Cancelled events can't be confirmed
+    if event_data.get("is_cancelled", False):
+        response = {
+            "status": "ERROR",
+            "description": _("An error has occurred.")
+        }
+        return JsonResponse(response)
+
+    if confirmed_date:
+        # The confirmed date must be one of the event dates
+        if confirmed_date not in event_data["dates"]:
+            response = {
+                "status": "ERROR",
+                "description": _("Sorry, submitted data is invalid.")
+            }
+            return JsonResponse(response)
+        update_event_in_db(item_id, "event", {"confirmed_date": confirmed_date})
+    else:
+        update_event_in_db(item_id, "event", remove_fields=["confirmed_date"])
+
+    response = {
+        "status": "OK"
+    }
     return JsonResponse(response)
 
 

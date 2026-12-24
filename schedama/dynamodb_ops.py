@@ -169,6 +169,31 @@ def update_single_event(item_id, item_type, update_dict=None):
     return response
 
 
+def remove_event_fields(item_id, item_type, fields):
+    """
+    Removes one or more fields from an event record (e.g. the confirmed date).
+    fields is a list of field names.
+    """
+    if not fields:
+        return False
+
+    # Field names are passed as placeholders to avoid conflicts with DynamoDB reserved words
+    attribute_names = {f"#f{i}": field for i, field in enumerate(fields)}
+    last_modified = datetime.now().strftime("%Y-%m-%d h.%H:%M:%S.%f")
+
+    response = table.update_item(
+        Key={
+            "item_id": item_id,
+            "item_type": item_type
+        },
+        UpdateExpression="SET last_modified = :last_modified REMOVE " + ", ".join(attribute_names.keys()),
+        ExpressionAttributeNames=attribute_names,
+        ExpressionAttributeValues={":last_modified": last_modified}
+    )
+
+    return response
+
+
 # DELETE OPERATIONS #
 def delete_single_record(item_id, item_type):
     deleted_record = table.delete_item(

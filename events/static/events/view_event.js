@@ -132,13 +132,9 @@ function initializeEntirePage() {
     // Link to Google Calendar
     initializeGCalendarLink();
 
-    // Set countdown deadlines considering best date (if present) or first date
+    // Set countdown deadlines considering confirmed date, best date or first date
     const durationMin = parseInt(document.querySelector("#durationMin").innerText);
-    if (typeof bestDate === 'undefined' || !bestDate) {
-        deadlineStart = new Date(dates[0]);
-    } else {
-        deadlineStart = new Date(bestDate);
-    }
+    deadlineStart = new Date(getEventStartDate());
     deadlineEnd = new Date(deadlineStart.getTime() + (durationMin * 60000));
 
     // Start countdown
@@ -186,6 +182,17 @@ function updateParticipantsListForDate() {
     dateViewCounter.innerText = partCount;
 }
 
+function getEventStartDate() {
+    // Date confirmed by the administrator, otherwise best date (if present) or first date
+    if (typeof confirmedDate !== 'undefined' && confirmedDate) {
+        return confirmedDate;
+    }
+    if (typeof bestDate !== 'undefined' && bestDate) {
+        return bestDate;
+    }
+    return dates[0];
+}
+
 function initializeGCalendarLink() {
     // a element
     const googleCalendarLink = document.querySelector("#googleCalendarLink");
@@ -202,10 +209,7 @@ function initializeGCalendarLink() {
     } else {
         eventLocation = "";
     }
-    let startDate = dates[0];
-    if (typeof bestDate !== 'undefined' && bestDate) {
-        startDate = bestDate;
-    }
+    let startDate = getEventStartDate();
     const durationMin = parseInt(document.querySelector("#durationMin").innerText);
     let endDate = new Date(new Date(startDate).getTime() + (durationMin*60000));
     const eventWebsite = window.location.href;

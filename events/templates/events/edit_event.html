@@ -43,6 +43,97 @@
                 {% endif %}
             </div>
         </div>
+        {% if not event.is_cancelled %}
+        <!-- Event date: the administrator confirms when the event will take place -->
+        {% with total=event.participants|length state=event.confirmed_date|yesno:"done,todo" %}
+        {% now "Y" as current_year %}
+        <div class="row m-3">
+            <div class="col-12 p-0">
+                <section class="event-date-card" id="eventDateCard" data-state="{{ state }}" data-confirmed="{{ event.confirmed_date }}" aria-labelledby="eventDateCardTitle">
+                    <div class="event-date-card-head">
+                        <i class="fa-solid fa-calendar-check event-date-card-icon" aria-hidden="true"></i>
+                        <h2 class="event-date-card-title" id="eventDateCardTitle">{% translate "Event date" %}</h2>
+                        <span class="status-chip status-chip-todo" data-show="todo"{% if state != "todo" %} hidden{% endif %}>{% translate "To be confirmed" %}</span>
+                        <span class="status-chip status-chip-done" data-show="done edit"{% if state == "todo" %} hidden{% endif %}>{% translate "Confirmed" context "event date" %}</span>
+                    </div>
+
+                    <!-- Choice of the date -->
+                    <div class="event-date-pick" data-show="todo edit"{% if state != "todo" %} hidden{% endif %}>
+                        <p class="event-date-hint">{% translate "Choose when the event will take place: participants will see it as the official date." %}</p>
+                        <div class="date-picks" role="radiogroup" aria-labelledby="eventDateCardTitle">
+                            {% for option in event.date_options %}
+                                <input type="radio" class="btn-check" name="confirmDate" id="confirmDate{{ forloop.counter0 }}" value="{{ option.date }}"
+                                    data-month="{{ option.date_formatted|date:'M' }}"
+                                    data-weekday="{{ option.date_formatted|date:'D' }}"
+                                    data-day="{{ option.date_formatted|date:'j' }}"
+                                    data-long="{{ option.date_formatted|date:'l j F'|capfirst }}{% if option.date_formatted|date:'Y' != current_year %} {{ option.date_formatted|date:'Y' }}{% endif %}"
+                                    data-range="{{ option.date_formatted|time:'G:i' }} – {% if option.end_formatted.date != option.date_formatted.date %}{{ option.end_formatted|date:'D j M' }} {% endif %}{{ option.end_formatted|time:'G:i' }}"
+                                    data-available="{% if total %}{% blocktranslate count counter=option.count %}{{ counter }} of {{ total }} available{% plural %}{{ counter }} of {{ total }} available{% endblocktranslate %}{% endif %}"
+                                    data-button="{% blocktranslate with date=option.date_formatted|date:'l j F' %}Confirm {{ date }}{% endblocktranslate %}"
+                                    {% if option.date == event.default_pick %}checked{% endif %}>
+                                <label class="date-pick" for="confirmDate{{ forloop.counter0 }}">
+                                    <span class="date-pick-radio" aria-hidden="true"></span>
+                                    <span class="date-pick-main">
+                                        <span class="date-pick-text">
+                                            {{ option.date_formatted|date:"D j b" }} <span class="date-pick-time">· {{ option.date_formatted|time:"H:i" }}</span>
+                                            {% if option.is_most_voted %}<span class="date-pick-tag">{% translate "Most voted" %}</span>{% endif %}
+                                        </span>
+                                        <span class="date-pick-track" aria-hidden="true"><span class="date-pick-fill" style="width: {% if total %}{% widthratio option.count total 100 %}{% else %}0{% endif %}%"></span></span>
+                                    </span>
+                                    <span class="date-pick-count">{{ option.count }}/{{ total }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <div class="event-date-actions">
+                            <button type="button" class="btn btn-wizard-primary event-date-confirm" id="btnConfirmDate">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span id="btnConfirmDateText"></span>
+                            </button>
+                            <button type="button" class="btn btn-wizard-secondary event-date-cancel" id="btnCancelDateChange" data-show="edit" hidden>
+                                {% translate "Cancel" %}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirmed date -->
+                    <div class="event-date-done" data-show="done"{% if state != "done" %} hidden{% endif %}>
+                        {% with option=event.confirmed_option %}
+                        <div class="event-date-summary">
+                            <div class="date-leaf event-date-leaf" aria-hidden="true">
+                                <div class="date-leaf-month" id="confirmedMonth">{{ option.date_formatted|date:"M" }}</div>
+                                <div class="date-leaf-body">
+                                    <span class="date-leaf-weekday" id="confirmedWeekday">{{ option.date_formatted|date:"D" }}</span>
+                                    <span class="date-leaf-day" id="confirmedDay">{{ option.date_formatted|date:"j" }}</span>
+                                </div>
+                            </div>
+                            <div class="event-date-info">
+                                <span class="event-date-long" id="confirmedLong">{{ option.date_formatted|date:"l j F"|capfirst }}{% if option and option.date_formatted|date:"Y" != current_year %} {{ option.date_formatted|date:"Y" }}{% endif %}</span>
+                                <span class="event-date-range" id="confirmedRange">{% if option %}{{ option.date_formatted|time:"G:i" }} – {% if option.end_formatted.date != option.date_formatted.date %}{{ option.end_formatted|date:"D j M" }} {% endif %}{{ option.end_formatted|time:"G:i" }}{% endif %}</span>
+                                <span class="event-date-available" id="confirmedAvailableRow"{% if not total %} hidden{% endif %}>
+                                    <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                                    <span id="confirmedAvailable">{% if option and total %}{% blocktranslate count counter=option.count %}{{ counter }} of {{ total }} available{% plural %}{{ counter }} of {{ total }} available{% endblocktranslate %}{% endif %}</span>
+                                </span>
+                            </div>
+                        </div>
+                        {% endwith %}
+                        <p class="event-date-note">{% translate "Participants see it as the official date. The countdown and the calendar use this date." %}</p>
+                        <div class="event-date-actions">
+                            <button type="button" class="btn btn-wizard-secondary event-date-change" id="btnChangeDate">
+                                <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                                {% translate "Change date" %}
+                            </button>
+                            <button type="button" class="btn event-date-undo" id="btnUndoConfirm">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                {% translate "Undo confirmation" %}
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        {% endwith %}
+        {% endif %}
+
         <div class="row m-3">
           <div class="col-6 d-flex justify-content-center p-2">
             <button type="button" class="btn btn-light col-12 col-md-10" id="btnEventSettings" data-bs-target="#modalEventSettings" data-bs-toggle="modal">
@@ -139,6 +230,14 @@
                 <h4>{% translate "Date and time" %}</h4>
             </div>
             <div class="w-100"></div>
+            {% if not event.is_cancelled %}
+                <div class="col-12" id="confirmedDateWarning" hidden>
+                    <p class="confirmed-date-warning" role="status">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        {% translate "You have changed the confirmed date: when you save, the confirmation will be removed and you can choose the date again." %}
+                    </p>
+                </div>
+            {% endif %}
             <div class="col-12 col-md-4 mb-3">
                 <div class="form-floating mb-3">
                     <input type="datetime-local" class="form-control" id="dateInp" min="{% now 'Y-m-d\TH:i' %}">

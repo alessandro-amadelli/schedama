@@ -23,6 +23,7 @@ urlpatterns = [
     path('modify-participants/', views.modify_participants_view, name='modify_participants_view'),
     path('cancel-event/', views.cancel_event_view, name='cancel_event_view'),
     path('reactivate-event/', views.reactivate_event_view, name='reactivate_event_view'),
+    path('confirm-date/', views.confirm_date_view, name='confirm_date_view'),
     path('password-check', views.password_check_view, name="password_check"),
     path('logout/<str:eventID>', views.logout_event, name='logout_event_view'),
     path('history/', views.history_view, name='history_view'),
