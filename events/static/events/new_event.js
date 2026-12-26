@@ -946,6 +946,7 @@ function eventCreatedSuccessfully(data) {
     document.querySelector("#wizard").classList.add("d-none");
     const createdPage = document.querySelector("#eventCreated");
     createdPage.classList.remove("d-none");
+    startSnow();
     window.scrollTo({ top: 0 });
     createdPage.querySelector(".created-title").focus({ preventScroll: true });
 }

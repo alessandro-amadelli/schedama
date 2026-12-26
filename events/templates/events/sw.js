@@ -10,6 +10,7 @@ const cacheAssets = [
 	'{% static "events/new_event.js" %}',
 	'{% static "events/utilities.js" %}',
 	'{% static "events/view_event.js" %}',
+	'{% static "events/snow.js" %}',
 	'{% static "events/schedama_logo.png" %}',
 	'{% static "events/qrcode_logo.png" %}',
 	'{% static "events/fonts/Poppins-Regular.woff2" %}',

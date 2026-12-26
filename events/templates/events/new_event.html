@@ -9,6 +9,8 @@
   {% get_current_language as LANGUAGE_CODE %}
 
   <script src="{% static 'events/new_event.js' %}"></script>
+  <!-- Snow effect during the holidays (it starts when the event has been created) -->
+  <script src="{% static 'events/snow.js' %}"></script>
 
   <div class="title-section">
     <h1 class="entering">{% translate "Create event" %} <i class="fa-solid fa-pen-to-square"></i></h1>
@@ -365,7 +367,7 @@
             <p class="created-event-name" id="createdEventTitle"></p>
         </div>
 
-        <section class="card created-card">
+        <section class="card created-card" data-snow>
             <h2 class="created-card-title"><i class="fa-solid fa-user-group" aria-hidden="true"></i> {% translate "Invite participants" %}</h2>
             <p class="created-card-text">{% translate "Send this link to the people you want to invite: they will be able to choose the dates they prefer." %}</p>
             <div class="link-box" id="participantLinkText"></div>
@@ -389,7 +391,7 @@
             </button>
         </section>
 
-        <section class="card created-card created-card-admin">
+        <section class="card created-card created-card-admin" data-snow>
             <h2 class="created-card-title"><i class="fa-solid fa-key" aria-hidden="true"></i> {% translate "Your administration link" %}</h2>
             <p class="created-card-text">{% translate "You need it to edit or cancel the event. <strong>Keep it to yourself and save it:</strong> it's the only way to manage it." %}</p>
             <div class="link-box" id="adminLinkText"></div>

@@ -73,6 +73,12 @@
 {% endblock %}
 
 {% block body %}
+  <!-- Snow effect during the holidays -->
+  <script src="{% static 'events/snow.js' %}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", startSnow);
+  </script>
+
   <div class="title-section">
     <h1 class="entering">{% translate "Organize events and find the perfect date easily" %}</h1>
     <h2 class="entering-1">{% translate "Create a poll, share the link and let participants choose the best time" %}</h2>
@@ -117,7 +123,7 @@
 
   <div class="row row-cols-1 row-cols-lg-3 mt-5">
     <div class="col mb-3 d-flex appearing-2">
-      <div class="card rounded index-card">
+      <div class="card rounded index-card" data-snow>
         <div class="card-header">
           <h3 class="text-center"><i class="fa-regular fa-calendar-plus"></i></h3>
         </div>
@@ -139,7 +145,7 @@
     </div>
 
     <div class="col mb-3 d-flex appearing-2">
-      <div class="card rounded index-card">
+      <div class="card rounded index-card" data-snow>
         <div class="card-header">
           <h3 class="text-center"><i class="fa-solid fa-share"></i></h3>
         </div>
@@ -158,7 +164,7 @@
     </div>
 
     <div class="col mb-3 d-flex appearing-2">
-      <div class="card rounded index-card">
+      <div class="card rounded index-card" data-snow>
         <div class="card-header">
           <h3 class="text-center"><i class="fa-solid fa-ranking-star"></i></h3>
         </div>

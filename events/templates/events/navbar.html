@@ -6,6 +6,10 @@
             <img src="{% static 'events/schedama_logo.png' %}" id="navLogo" alt="Schedama logo" style="width:50px;height:50px;padding:0;margin:0;" class="round-img">
             schedama
         </a>
+        <!-- Snow effect (shown by snow.js only during the holidays) -->
+        <button type="button" class="snow-toggle ms-auto me-2 mx-md-0 order-md-last" id="snowToggle" aria-pressed="false" aria-label="{% translate 'Snow effect' %}" title="{% translate 'Snow effect' %}" hidden>
+            <i class="fa-solid fa-snowflake" aria-hidden="true"></i>
+        </button>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>

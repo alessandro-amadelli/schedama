@@ -1027,6 +1027,10 @@ msgstr "Organizzazione familiare"
 msgid "Frequently asked questions"
 msgstr "Domande frequenti"
 
+#: .\events\templates\events\navbar.html:10
+msgid "Snow effect"
+msgstr "Effetto neve"
+
 #: .\events\templates\events\navbar.html:18
 #: .\events\templates\events\new_event.html:14
 #: .\events\templates\events\new_event.html:353
